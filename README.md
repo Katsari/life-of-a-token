@@ -32,9 +32,9 @@ Rebuild `dist/index.html` after editing files in `src/` or `data/`:
 python3 src/build.py
 ```
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare Workers
 
-Point Cloudflare Pages to the `dist` directory (no build step required, or set the build command to `python3 src/build.py` and output directory to `dist`).
+`wrangler.jsonc` serves `dist/` as static assets. Connect the repo in Cloudflare Workers and deploy with `npx wrangler deploy` (build command optional, or `python3 src/build.py`).
 
 ## Credits
 
