@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The life of a token | Inside GPT-2 small</title>
+<meta name="description" content="Trace one token through GPT-2 small (124M parameters), drawn from its real activations, attention weights, activation patching across 292 sentences, and sparse autoencoder features.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f2f1ec">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The life of a token | Inside GPT-2 small">
+<meta property="og:description" content="Follow one token through GPT-2 small's 12 blocks, drawn from its real numbers, with activation patching across 292 sentences and a 12-block inspector.">
+<meta property="og:image" content="__ASSET_PREFIX__og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pencil diagram tracing the token a through GPT-2 small as it predicts ball.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The life of a token | Inside GPT-2 small">
+<meta name="twitter:description" content="Follow one token through GPT-2 small's 12 blocks, drawn from its real numbers, with activation patching across 292 sentences and a 12-block inspector.">
+<meta name="twitter:image" content="__ASSET_PREFIX__og.jpg">
+<meta name="twitter:image:alt" content="Pencil diagram tracing the token a through GPT-2 small as it predicts ball.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "The life of a token",
+  "description": "An interactive mechanistic interpretability study tracing one token through GPT-2 small (124M parameters) using logit lens, activation patching across 292 minimal pairs, head ablation, and sparse autoencoders.",
+  "about": ["GPT-2", "Transformer architecture", "Mechanistic interpretability", "Activation patching", "Logit lens", "Sparse autoencoders"],
+  "inLanguage": "en",
+  "image": "__ASSET_PREFIX__og.jpg"
+}
+</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f2f1ec'/><circle cx='16' cy='16' r='8' fill='%231e5649'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Caveat:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Caveat:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+<style>
+:root {
+  --paper: #f2f1ec; --paper-panel: #f7f6f2; --paper-deep: #e6e4dc; --ink: #1b2420; --graphite: #3e4944;
+  --sepia: #525c57; --madder: #1e5649; --madder-hover: #164238; --ochre: #c47a2c; --indigo: #2b4c7e; --rule: #cdd1cc;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --panel-w: 440px;
+  --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 36px; --space-section: 84px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+html { background: var(--paper); scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--display); font-size: 1.0625rem; line-height: 1.58; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: rgba(30, 86, 73, 0.2); color: var(--ink); }
+img { max-width: 100%; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Sticky top bar */
+.topbar { position: sticky; top: 0; z-index: 30; background: rgba(242, 241, 236, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+.topbar-in { max-width: 1640px; margin: 0 auto; padding: 12px max(20px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+.jump-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.jump-nav a { font-family: var(--mono); font-size: 0.76rem; color: var(--graphite); text-decoration: none; padding-bottom: 2px; border-bottom: 1.5px solid transparent; transition: color 0.15s, border-color 0.15s; }
+.jump-nav a:hover { color: var(--ink); }
+.jump-nav a[aria-current="true"] { color: var(--madder); border-bottom-color: var(--madder); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.wrap { max-width: 1640px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-block: var(--space-3) var(--space-section); }
+h2 { font-weight: 700; font-size: clamp(1.65rem, 3.2vw, 2.3rem); margin: var(--space-section) 0 var(--space-1); text-wrap: balance; letter-spacing: -0.015em; }
+.hint { font-family: var(--mono); font-size: 0.78rem; color: var(--sepia); margin: 0; max-width: 72ch; line-height: 1.5; }
+.plate-section { scroll-margin-top: 72px; }
+.plate-section + .plate-section { margin-top: var(--space-section); }
+
+/* Poster + sticky panel */
+.plate { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: var(--space-4); align-items: start; margin-top: var(--space-3); }
+.frame { position: relative; border: 1px solid var(--rule); background: var(--paper); cursor: crosshair; touch-action: manipulation; }
+.frame img { display: block; width: 100%; height: auto; }
+.frame .outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.outline path { fill: none; stroke: var(--madder); stroke-width: 2.8px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.outline .wash { fill: rgba(30, 86, 73, 0.06); stroke: none; }
+.arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.arrow path { fill: none; stroke: var(--madder); stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round; }
+.draw { animation: draw 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.draw.late { animation-delay: 0.2s; }
+@keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+
+.stage-controls { display: flex; gap: 10px; align-items: center; margin-top: var(--space-2); }
+.stage-btn { font-family: var(--mono); font-size: 0.78rem; border-radius: 4px; padding: 8px 14px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.stage-btn.primary { color: var(--paper); background: var(--madder); border: 1px solid var(--madder); }
+.stage-btn.primary:hover { background: var(--madder-hover); border-color: var(--madder-hover); }
+.stage-btn.ghost { color: var(--ink); background: var(--paper); border: 1px solid var(--rule); }
+.stage-btn.ghost:hover { border-color: var(--madder); }
+
+.panel { position: sticky; top: 72px; max-height: calc(100vh - 92px); overflow: auto; background: var(--paper-panel); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px 22px; }
+.panel .num { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sepia); }
+.panel h3 { font-weight: 700; font-size: 1.32rem; line-height: 1.22; margin: 6px 0 14px; text-wrap: balance; }
+.panel .zoom { display: block; width: 100%; height: auto; max-height: 44vh; object-fit: contain; object-position: left top; border: 1px solid var(--rule); background: var(--paper); margin-bottom: var(--space-2); }
+.panel p { margin: 0 0 12px; font-size: 0.98rem; line-height: 1.56; }
+.panel p:last-of-type { margin-bottom: 0; }
+.content.enter { animation: enter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes enter { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2); padding-top: 14px; border-top: 1px solid var(--rule); }
+.parts button { font-family: var(--mono); font-size: 0.74rem; padding: 6px 9px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 4px; cursor: pointer; }
+.parts button[aria-pressed="true"] { background: var(--madder); border-color: var(--madder); color: var(--paper); }
+.parts button:focus-visible, .close:focus-visible, .stage-btn:focus-visible, a:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.close { display: none; }
+.tok { font-family: var(--mono); font-size: 0.9em; background: var(--paper-deep); padding: 0 0.3em; border-radius: 3px; white-space: nowrap; }
+.sp { display: inline-block; width: 0.55em; height: 0.32em; border: 1.5px solid currentColor; border-top: 0; opacity: 0.6; margin-right: 0.08em; vertical-align: 0.05em; }
+
+@media (max-width: 980px) {
+  :root { --space-section: 60px; }
+  .plate { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .arrow { display: none; }
+  .panel { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 25; max-height: 62vh; border-radius: 12px 12px 0 0; border-bottom: 0;
+    padding: 16px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 30px -12px rgba(27, 36, 32, 0.24);
+    transform: translateY(105%); transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+  .panel.open { transform: none; }
+  .panel .zoom { max-height: 30vh; }
+  .close { display: block; position: absolute; top: 10px; right: max(12px, env(safe-area-inset-right, 0px)); font-family: var(--mono); font-size: 0.8rem; border: 1px solid var(--rule); background: var(--paper); border-radius: 4px; padding: 4px 9px; cursor: pointer; }
+  .parts { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .draw, .content.enter { animation: none; }
+  .panel { transition: none; }
+}
+
+.sources { margin-top: var(--space-section); border-top: 1.5px solid var(--ink); padding-top: var(--space-2); font-family: var(--mono); font-size: 0.78rem; color: var(--graphite); line-height: 1.6; }
+a { color: var(--madder); text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <nav class="jump-nav" aria-label="Sections">
+      <a href="#forward" aria-current="true">1. Forward pass</a>
+      <a href="#curled">2. Tracing curled</a>
+      <a href="#suite">3. 292 sentences</a>
+      <a href="#explore">4. Block inspector</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <div id="forward" class="plate-section">
+      <h1 class="sr-only">The life of a token</h1>
+      <section class="plate" data-plate="p1" data-h="1800" aria-label="The life of a token" style="margin-top:0">
+        <div>
+          <div class="frame" id="frame-p1">
+<!--STAGE-->
+          </div>
+          <div class="stage-controls">
+            <button class="stage-btn ghost" id="skip" type="button" hidden>Skip animation</button>
+            <button class="stage-btn primary" id="replay" type="button" hidden>Play drawing again</button>
+          </div>
+        </div>
+        <aside class="panel" aria-live="polite"></aside>
+        <svg class="arrow" aria-hidden="true"></svg>
+      </section>
+    </div>
+
+    <div id="curled" class="plate-section">
+      <h2 class="sr-only">Where does “curled” go?</h2>
+      <section class="plate" data-plate="p2" data-h="1940" aria-label="Where does curled go">
+        <div>
+          <div class="frame" id="frame-p2">
+            <img src="__ASSET_PREFIX__plate2.webp" width="2400" height="3880" loading="lazy" decoding="async" alt="Pencil poster showing activation patching across tokens and blocks, single-head patching and zero-ablation grids, and sparse autoencoder feature labels.">
+          </div>
+        </div>
+        <aside class="panel" aria-live="polite"></aside>
+        <svg class="arrow" aria-hidden="true"></svg>
+      </section>
+    </div>
+
+<!--SHARED_DATA-->
+<!--SUITE-->
+
+<!--EXPLORER-->
+
+    <footer class="sources">
+      GPT-2 small (<a href="https://huggingface.co/openai-community/gpt2" target="_blank" rel="noopener">openai-community/gpt2</a>). Logit lens: nostalgebraist (2020). Attention sinks: Xiao et al. (2023). SAEs: Joseph Bloom. Feature labels: <a href="https://www.neuronpedia.org/gpt2-small" target="_blank" rel="noopener">Neuronpedia</a>.
+    </footer>
+  </article>
+</main>
+
+<script>
+(() => {
+  const REG = __REGIONS__;
+  const PW = 1200, NS = 'http://www.w3.org/2000/svg';
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rich = s => esc(s).replace(/␣([\w’-]+)/g, '<span class="tok"><i class="sp"></i>$1</span>').replace(/\[\[([\w-]+)\]\]/g, '<span class="tok">$1</span>');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function roughRect(x, y, w, h, j) {
+    const side = (x1, y1, x2, y2) => { const mx = (x1 + x2) / 2 + (rnd() - 0.5) * j, my = (y1 + y2) / 2 + (rnd() - 0.5) * j; return `M${x1},${y1} Q${mx},${my} ${x2},${y2}`; };
+    const o = j * 0.8;
+    return [side(x - o, y, x + w + o * 0.5, y + (rnd() - 0.5) * j), side(x + w, y - o, x + w + (rnd() - 0.5) * j, y + h + o * 0.5),
+            side(x + w + o, y + h, x - o * 0.5, y + h + (rnd() - 0.5) * j), side(x, y + h + o, x + (rnd() - 0.5) * j, y - o * 0.5)].join(' ');
+  }
+  const coarse = matchMedia('(max-width: 980px)');
+  for (const plate of document.querySelectorAll('.plate')) {
+    const key = plate.dataset.plate, PH = +plate.dataset.h || 1800, regs = REG[key], frame = plate.querySelector('.frame'), panel = plate.querySelector('.panel'), arrow = plate.querySelector('.arrow');
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'outline'); svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    frame.appendChild(svg);
+    let cur;
+    const intro = 'Hover or tap any part of the poster, or pick a section below. A pine outline marks the region and this panel shows a close-up.';
+    function drawArrow(animate) {
+      arrow.innerHTML = '';
+      if (!cur || coarse.matches) return;
+      const P = plate.getBoundingClientRect(), F = frame.getBoundingClientRect(), A = panel.getBoundingClientRect(), H = panel.querySelector('h3');
+      if (!H) return;
+      const hb = H.getBoundingClientRect(), [x, y, w, h] = cur.box, s = F.width / PW;
+      const sx = A.left - P.left - 8, sy = hb.top - P.top + hb.height / 2;
+      const tx = F.left - P.left + (x + w) * s + 6;
+      const ty = Math.min(Math.max(sy, F.top - P.top + y * s + 18), F.top - P.top + (y + h) * s - 18);
+      const dx = sx - tx;
+      if (dx < 16) return;
+      const c1x = sx - Math.max(24, dx * 0.45);
+      const c2x = tx + Math.max(22, dx * 0.35);
+      const c2y = dx < 60 ? ty + Math.max(-36, Math.min(36, (sy - ty) * 0.25)) : ty;
+      const d = `M${sx},${sy} C${c1x},${sy} ${c2x},${c2y} ${tx},${ty}`;
+      const ang = Math.atan2(ty - c2y, tx - c2x), a1 = ang + 0.48, a2 = ang - 0.48;
+      const head = `M${tx - 11 * Math.cos(a1)},${ty - 11 * Math.sin(a1)} L${tx},${ty} L${tx - 11 * Math.cos(a2)},${ty - 11 * Math.sin(a2)}`;
+      arrow.setAttribute('viewBox', `0 0 ${P.width} ${P.height}`);
+      for (const dd of [d, head]) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', dd); arrow.appendChild(p); if (animate) { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.setProperty('--len', L); p.setAttribute('class', 'draw late'); } }
+    }
+    function show(r, fromTap) {
+      if (r === cur && !fromTap) return;
+      if (r && fromTap && key === 'p1' && window.FINISH_POSTER_ANIM) window.FINISH_POSTER_ANIM();
+      cur = r;
+      svg.innerHTML = '';
+      if (r) {
+        const [x, y, w, h] = r.box, pad = 6;
+        const wash = document.createElementNS(NS, 'rect'); Object.entries({ x: x - pad, y: y - pad, width: w + 2 * pad, height: h + 2 * pad, class: 'wash' }).forEach(([k, v]) => wash.setAttribute(k, v)); svg.appendChild(wash);
+        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', roughRect(x - pad, y - pad, w + 2 * pad, h + 2 * pad, 5)); svg.appendChild(p);
+        const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.setProperty('--len', L); p.setAttribute('class', 'draw');
+      }
+      const i = r ? regs.indexOf(r) : -1;
+      panel.innerHTML = `<button class="close" type="button">Close</button><div class="content enter">` +
+        (r ? `<span class="num">Part ${i + 1} of ${regs.length}</span><h3>${rich(r.title)}</h3><img class="zoom" src="${r.img}" width="${r.iw}" height="${r.ih}" decoding="async" alt="Close-up: ${esc(r.title)}">` + r.body.map(b => `<p>${rich(b)}</p>`).join('')
+           : `<span class="num">${key === 'p1' ? 'Plate I' : 'Plate II'}</span><h3>${key === 'p1' ? 'The life of a token' : 'Where does “curled” go?'}</h3><p>${intro}</p>`) +
+        `</div><div class="parts" role="group" aria-label="Parts of the poster">` + regs.map((g, k) => `<button type="button" data-i="${k}" aria-pressed="${g === r}">${rich(g.title)}</button>`).join('') + '</div>';
+      panel.querySelector('.close').onclick = () => { panel.classList.remove('open'); show(null); };
+      panel.querySelectorAll('.parts button').forEach(b => b.onclick = () => show(regs[+b.dataset.i], true));
+      if (r && coarse.matches) panel.classList.add('open');
+      requestAnimationFrame(() => drawArrow(true));
+    }
+    function pick(e) {
+      const F = frame.getBoundingClientRect(), px = (e.clientX - F.left) / F.width * PW, py = (e.clientY - F.top) / F.height * PH;
+      let best = null;
+      for (const r of regs) { const [x, y, w, h] = r.box; if (px >= x && px <= x + w && py >= y && py <= y + h && (!best || w * h < best.box[2] * best.box[3])) best = r; }
+      return best;
+    }
+    frame.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const r = pick(e); if (r) show(r); } });
+    frame.addEventListener('click', e => { const r = pick(e); if (r) show(r, true); });
+    addEventListener('scroll', () => requestAnimationFrame(() => drawArrow(false)), { passive: true });
+    addEventListener('resize', () => requestAnimationFrame(() => drawArrow(false)));
+    const want = /[?&]part=(\w+):(\w+)/.exec(location.search);
+    show(want && want[1] === key ? regs.find(g => g.id === want[2]) || null : null);
+  }
+
+  const links = [...document.querySelectorAll('.jump-nav a')];
+  const targets = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  function updateNav() {
+    let active = targets[0];
+    for (const el of targets) if (el.getBoundingClientRect().top <= 140) active = el;
+    links.forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + active.id)));
+  }
+  addEventListener('scroll', updateNav, { passive: true });
+  updateNav();
+})();
+</script>
+<!--POSTER_SCRIPTS-->
+</body>
+</html>

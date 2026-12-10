@@ -1,0 +1,938 @@
+{
+ "blocks.6.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   1.0,
+   0.976,
+   0.946,
+   0.926,
+   0.946,
+   0.96,
+   0.975
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 14681,
+     "act": 9.58,
+     "label": "verbs related to actions or events"
+    },
+    {
+     "idx": 13817,
+     "act": 7.09,
+     "label": "terms related to political, military, and economic discussions"
+    },
+    {
+     "idx": 4734,
+     "act": 6.75,
+     "label": " variations of the word \"wrap.\""
+    },
+    {
+     "idx": 8714,
+     "act": 5.96,
+     "label": " specific words related to the concept of a \"knot.\""
+    },
+    {
+     "idx": 20467,
+     "act": 4.32,
+     "label": "verbs related to movement or actions of individuals"
+    },
+    {
+     "idx": 15388,
+     "act": 4.3,
+     "label": "phrases related to people lining up or being in a line"
+    }
+   ],
+   "6": [
+    {
+     "idx": 22336,
+     "act": 15.8,
+     "label": "phrases related to transformation or conversion"
+    },
+    {
+     "idx": 5231,
+     "act": 10.29,
+     "label": "phrases describing physical actions involving objects"
+    },
+    {
+     "idx": 22730,
+     "act": 8.03,
+     "label": "phrases related to choices or options"
+    },
+    {
+     "idx": 607,
+     "act": 6.39,
+     "label": "phrases related to directional motion or action"
+    },
+    {
+     "idx": 20654,
+     "act": 5.57,
+     "label": "phrases related to grouping or categorizing items"
+    },
+    {
+     "idx": 5962,
+     "act": 4.71,
+     "label": "phrases related to forming plans, bonds, connections, and relationships"
+    }
+   ]
+  }
+ },
+ "blocks.1.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   -0.113,
+   0.984,
+   0.929,
+   0.948,
+   0.984,
+   0.99,
+   0.983
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 24149,
+     "act": 8.71,
+     "label": "technical or specialized terms related to various fields such as health, politics, and science"
+    },
+    {
+     "idx": 13087,
+     "act": 6.85,
+     "label": "references to physical attributes related to hair color and style"
+    },
+    {
+     "idx": 21332,
+     "act": 5.9,
+     "label": "instances of things being wrapped"
+    },
+    {
+     "idx": 18329,
+     "act": 5.83,
+     "label": "words related to specific locations, particularly street names or addresses"
+    },
+    {
+     "idx": 14670,
+     "act": 5.54,
+     "label": "proper nouns related to a specific person named Cecil"
+    },
+    {
+     "idx": 13409,
+     "act": 4.97,
+     "label": "terms related to public facilities and infrastructure"
+    }
+   ],
+   "6": [
+    {
+     "idx": 19958,
+     "act": 24.92,
+     "label": "the article \"a\" followed by an adjective, particularly one that conveys positive sentiment"
+    },
+    {
+     "idx": 17359,
+     "act": 5.21,
+     "label": "phrases related to taking control or responsibility"
+    },
+    {
+     "idx": 11114,
+     "act": 2.74,
+     "label": "description of violent scenes and body parts"
+    },
+    {
+     "idx": 147,
+     "act": 2.21,
+     "label": "pronouns indicating possession or belonging"
+    },
+    {
+     "idx": 813,
+     "act": 1.97,
+     "label": "phrases related to opposition or conflict"
+    },
+    {
+     "idx": 24149,
+     "act": 1.8,
+     "label": "technical or specialized terms related to various fields such as health, politics, and science"
+    }
+   ]
+  }
+ },
+ "blocks.3.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   1.0,
+   0.973,
+   0.947,
+   0.94,
+   0.964,
+   0.982,
+   0.988
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 23489,
+     "act": 11.54,
+     "label": "phrases related to tucking or curling"
+    },
+    {
+     "idx": 13511,
+     "act": 7.01,
+     "label": "mentions of nicotine"
+    },
+    {
+     "idx": 4569,
+     "act": 5.59,
+     "label": " descriptions or actions related to chairs"
+    },
+    {
+     "idx": 3595,
+     "act": 5.48,
+     "label": "phrases related to distortion and twisted concepts"
+    },
+    {
+     "idx": 24102,
+     "act": 5.35,
+     "label": "references to natural disasters, specifically hurricanes"
+    },
+    {
+     "idx": 5139,
+     "act": 5.35,
+     "label": "actions or events that have occurred"
+    }
+   ],
+   "6": [
+    {
+     "idx": 2063,
+     "act": 17.47,
+     "label": "occurrences where discussions lead to a solution or resolution"
+    },
+    {
+     "idx": 15285,
+     "act": 5.17,
+     "label": "phrases related to entering or going into something"
+    },
+    {
+     "idx": 127,
+     "act": 3.53,
+     "label": "details related to physical actions or movements, especially involving body parts"
+    },
+    {
+     "idx": 21094,
+     "act": 3.15,
+     "label": "phrases that include a person speaking in the context of making an official statement"
+    },
+    {
+     "idx": 34,
+     "act": 3.12,
+     "label": "mentions of specific technologies and exploits"
+    },
+    {
+     "idx": 8521,
+     "act": 2.71,
+     "label": "mentions of legal or political terms and phrases"
+    }
+   ]
+  }
+ },
+ "blocks.4.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   1.0,
+   0.975,
+   0.943,
+   0.933,
+   0.947,
+   0.967,
+   0.981
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 12856,
+     "act": 8.42,
+     "label": "words related to physical closeness and intimacy"
+    },
+    {
+     "idx": 5939,
+     "act": 7.9,
+     "label": "verbs or actions related to strong and often drastic actions or decisions"
+    },
+    {
+     "idx": 18990,
+     "act": 7.12,
+     "label": "names of individuals, particularly \"Nico\""
+    },
+    {
+     "idx": 10919,
+     "act": 6.28,
+     "label": "phrases related to the name \"Crosby.\""
+    },
+    {
+     "idx": 13446,
+     "act": 5.71,
+     "label": "keywords related to flatness or flat objects"
+    },
+    {
+     "idx": 10667,
+     "act": 5.0,
+     "label": "adjectives related to distortion or abnormality"
+    }
+   ],
+   "6": [
+    {
+     "idx": 21761,
+     "act": 12.54,
+     "label": "phrases related to actions or events"
+    },
+    {
+     "idx": 3683,
+     "act": 8.69,
+     "label": "locations or places"
+    },
+    {
+     "idx": 7681,
+     "act": 4.86,
+     "label": "phrases mentioning an action or event happening at a specific location"
+    },
+    {
+     "idx": 9177,
+     "act": 4.01,
+     "label": "phrases related to cooking instructions"
+    },
+    {
+     "idx": 19299,
+     "act": 3.52,
+     "label": "reasons or justifications for various actions or situations"
+    },
+    {
+     "idx": 17583,
+     "act": 3.52,
+     "label": "acts of physical aggression and violence involving specific body parts or physical objects"
+    }
+   ]
+  }
+ },
+ "blocks.8.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   1.0,
+   0.979,
+   0.962,
+   0.934,
+   0.953,
+   0.941,
+   0.944
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 11131,
+     "act": 9.71,
+     "label": "actions involving interacting with others in a conversation"
+    },
+    {
+     "idx": 7793,
+     "act": 9.57,
+     "label": "words related to wrapping, completion, or finalization"
+    },
+    {
+     "idx": 18821,
+     "act": 6.6,
+     "label": "actions or processes involving sudden or forceful movement"
+    },
+    {
+     "idx": 7451,
+     "act": 6.6,
+     "label": "phrases related to energy companies and advancements in renewable energy"
+    },
+    {
+     "idx": 15208,
+     "act": 6.31,
+     "label": "actions involving physical interaction or movement"
+    },
+    {
+     "idx": 2974,
+     "act": 5.76,
+     "label": "locations where people gather in a line or queue"
+    }
+   ],
+   "6": [
+    {
+     "idx": 19071,
+     "act": 14.0,
+     "label": "locations or positions within a physical setting, such as behind a specific object"
+    },
+    {
+     "idx": 11517,
+     "act": 8.42,
+     "label": "instructions or steps in a recipe"
+    },
+    {
+     "idx": 16166,
+     "act": 8.4,
+     "label": "various types of actions involving breaking or dividing something into pieces or segments"
+    },
+    {
+     "idx": 11131,
+     "act": 8.23,
+     "label": "actions involving interacting with others in a conversation"
+    },
+    {
+     "idx": 5469,
+     "act": 6.9,
+     "label": "instances where something is done or occurs very quickly"
+    },
+    {
+     "idx": 24412,
+     "act": 5.81,
+     "label": "words related to locations or settings"
+    }
+   ]
+  }
+ },
+ "blocks.10.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   1.0,
+   0.984,
+   0.963,
+   0.949,
+   0.962,
+   0.939,
+   0.944
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 1879,
+     "act": 17.12,
+     "label": "instances of the word \"wrap\" and related words"
+    },
+    {
+     "idx": 19412,
+     "act": 12.37,
+     "label": "instances of lying down or resting positions"
+    },
+    {
+     "idx": 9663,
+     "act": 11.9,
+     "label": "adjectives and verbs related to physical sensations and reactions"
+    },
+    {
+     "idx": 12999,
+     "act": 10.11,
+     "label": "action verbs in the past tense"
+    },
+    {
+     "idx": 888,
+     "act": 9.76,
+     "label": "actions related to non-verbal gestures, such as nodding, smiling, shrugging, sighing, and chuckling"
+    },
+    {
+     "idx": 15334,
+     "act": 8.89,
+     "label": "verbs related to physical actions involving bending, bowing, or yielding"
+    }
+   ],
+   "6": [
+    {
+     "idx": 4757,
+     "act": 24.2,
+     "label": "food preparation instructions"
+    },
+    {
+     "idx": 7957,
+     "act": 16.08,
+     "label": "descriptions of people sitting in various locations and situations"
+    },
+    {
+     "idx": 18632,
+     "act": 15.36,
+     "label": "mentions of specific physical attributes or characteristics"
+    },
+    {
+     "idx": 16199,
+     "act": 11.29,
+     "label": "phrases related to physical sensations or actions"
+    },
+    {
+     "idx": 8864,
+     "act": 8.77,
+     "label": "expressions of physical affection"
+    },
+    {
+     "idx": 13114,
+     "act": 8.44,
+     "label": "descriptions of physical altercations involving falling or hitting to the ground"
+    }
+   ]
+  }
+ },
+ "blocks.11.hook_resid_post": {
+  "input": "centered",
+  "cos": [
+   0.645,
+   0.99,
+   0.989,
+   0.983,
+   0.988,
+   0.985,
+   0.98
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 975,
+     "act": 16.39,
+     "label": "turns or movements within a narrative"
+    },
+    {
+     "idx": 2529,
+     "act": 16.19,
+     "label": "verbs followed by pronouns or directions"
+    },
+    {
+     "idx": 2865,
+     "act": 15.72,
+     "label": "words related to events and activities happening at specific locations"
+    },
+    {
+     "idx": 19471,
+     "act": 14.62,
+     "label": "descriptions of physical actions and body parts"
+    },
+    {
+     "idx": 21777,
+     "act": 12.89,
+     "label": "information related to animals and medical conditions or treatments"
+    },
+    {
+     "idx": 2960,
+     "act": 12.77,
+     "label": "words related to decline or negative outcomes"
+    }
+   ],
+   "6": [
+    {
+     "idx": 11439,
+     "act": 34.77,
+     "label": "steps or instructions in a recipe using specific measurements and actions"
+    },
+    {
+     "idx": 20804,
+     "act": 31.69,
+     "label": "directions and instructions in a sequence"
+    },
+    {
+     "idx": 18493,
+     "act": 21.89,
+     "label": "phrases related to physical movements, such as walking or running, and physical equipment or actions, like welding and chassis strengthening"
+    },
+    {
+     "idx": 14841,
+     "act": 20.8,
+     "label": "possessive pronouns followed by numbers, typically indicating emotions or descriptions of people"
+    },
+    {
+     "idx": 2540,
+     "act": 18.97,
+     "label": "phrases related to political or social commentary"
+    },
+    {
+     "idx": 5182,
+     "act": 18.3,
+     "label": "descriptions involving objects or individuals being wrapped"
+    }
+   ]
+  }
+ },
+ "blocks.2.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   0.59,
+   0.976,
+   0.943,
+   0.938,
+   0.975,
+   0.986,
+   0.99
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 14501,
+     "act": 22.01,
+     "label": "words related to the action of curling or coiling"
+    },
+    {
+     "idx": 21363,
+     "act": 5.77,
+     "label": "technical terms, possibly related to mechanical or industrial processes"
+    },
+    {
+     "idx": 46,
+     "act": 5.35,
+     "label": "strong verbs/actions and their outcomes/events"
+    },
+    {
+     "idx": 6328,
+     "act": 4.94,
+     "label": "descriptions of joint efforts or collaborations"
+    },
+    {
+     "idx": 2418,
+     "act": 4.56,
+     "label": "the word \"tucked\" indicating a hidden or concealed location"
+    },
+    {
+     "idx": 11719,
+     "act": 3.02,
+     "label": "terms related to specific proper nouns, such as 'Japanese whisky', 'Sikh faith', 'Deadpool', 'Airbnb', 'WWE CEO', 'Toronto', and 'Trump'"
+    }
+   ],
+   "6": [
+    {
+     "idx": 1718,
+     "act": 24.65,
+     "label": "sentences that start with the indefinite article 'a'"
+    },
+    {
+     "idx": 20213,
+     "act": 2.86,
+     "label": "phrases or clauses containing a specific preposition or conjunction"
+    },
+    {
+     "idx": 9715,
+     "act": 2.57,
+     "label": "phrases related to comparison or belonging"
+    },
+    {
+     "idx": 2765,
+     "act": 2.48,
+     "label": "descriptions of physical objects and their attributes"
+    },
+    {
+     "idx": 18471,
+     "act": 1.7,
+     "label": "a specific symbol that appears frequently"
+    },
+    {
+     "idx": 1697,
+     "act": 1.16,
+     "label": "references to legal and administrative procedures"
+    }
+   ]
+  }
+ },
+ "blocks.5.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   1.0,
+   0.974,
+   0.938,
+   0.937,
+   0.947,
+   0.958,
+   0.975
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 14601,
+     "act": 7.13,
+     "label": "phrases related to spinning or rotation"
+    },
+    {
+     "idx": 11382,
+     "act": 7.1,
+     "label": "the word \"flat\" with different contexts like physical attributes, conditions, and descriptions"
+    },
+    {
+     "idx": 10584,
+     "act": 6.64,
+     "label": "verbs related to physical actions performed by individuals"
+    },
+    {
+     "idx": 23908,
+     "act": 6.38,
+     "label": "words related to Swedish language"
+    },
+    {
+     "idx": 23274,
+     "act": 5.46,
+     "label": "instances of people lying down or being in a prone position"
+    },
+    {
+     "idx": 23348,
+     "act": 5.17,
+     "label": "names of individuals, particularly surnames"
+    }
+   ],
+   "6": [
+    {
+     "idx": 23472,
+     "act": 8.08,
+     "label": "numeric information related to measurements such as time and distance"
+    },
+    {
+     "idx": 18819,
+     "act": 7.57,
+     "label": "phrases describing progression, growth, or transformation"
+    },
+    {
+     "idx": 13960,
+     "act": 5.81,
+     "label": "phrases related to breaking or dividing something into chunks or pieces"
+    },
+    {
+     "idx": 15452,
+     "act": 5.39,
+     "label": "mentions of a location or place"
+    },
+    {
+     "idx": 16956,
+     "act": 4.9,
+     "label": "dialogue between characters"
+    },
+    {
+     "idx": 4722,
+     "act": 4.46,
+     "label": "phrases related to completing tasks or projects within a specified time frame"
+    }
+   ]
+  }
+ },
+ "blocks.7.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   1.0,
+   0.977,
+   0.948,
+   0.928,
+   0.942,
+   0.947,
+   0.961
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 17071,
+     "act": 8.08,
+     "label": "words related to wrapping or enclosing something"
+    },
+    {
+     "idx": 18180,
+     "act": 6.94,
+     "label": "people or objects in various positions or postures"
+    },
+    {
+     "idx": 4049,
+     "act": 6.09,
+     "label": "words related to physical reactions or emotions like groaning, gasping, cringing, freezing, grinning, and crying"
+    },
+    {
+     "idx": 17964,
+     "act": 5.74,
+     "label": "actions involving physical force"
+    },
+    {
+     "idx": 15075,
+     "act": 5.49,
+     "label": "words related to activities or events happening on a global scale"
+    },
+    {
+     "idx": 15025,
+     "act": 5.11,
+     "label": "phrases referring to a flat surface or levelness"
+    }
+   ],
+   "6": [
+    {
+     "idx": 22493,
+     "act": 12.12,
+     "label": "phrases related to physical actions and objects"
+    },
+    {
+     "idx": 5249,
+     "act": 7.47,
+     "label": "phrases indicating a high level or extreme situation"
+    },
+    {
+     "idx": 16437,
+     "act": 7.18,
+     "label": "short phrases with the word \"a.\""
+    },
+    {
+     "idx": 19097,
+     "act": 6.39,
+     "label": "verbs associated with transformation or change"
+    },
+    {
+     "idx": 10425,
+     "act": 6.2,
+     "label": "words related to creating or establishing something"
+    },
+    {
+     "idx": 13873,
+     "act": 6.12,
+     "label": "phrases related to movement or action towards a specific direction"
+    }
+   ]
+  }
+ },
+ "blocks.9.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   1.0,
+   0.984,
+   0.965,
+   0.946,
+   0.959,
+   0.944,
+   0.953
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 251,
+     "act": 19.02,
+     "label": "physical actions or movements carried out by individuals"
+    },
+    {
+     "idx": 10426,
+     "act": 11.9,
+     "label": "phrases related to wrapping something up or completing a task"
+    },
+    {
+     "idx": 16508,
+     "act": 11.77,
+     "label": "physical actions or movements described in a narrative context"
+    },
+    {
+     "idx": 2003,
+     "act": 7.03,
+     "label": "adjectives describing surfaces that are smooth and level"
+    },
+    {
+     "idx": 9395,
+     "act": 6.04,
+     "label": "words related to spinning or derivative works"
+    },
+    {
+     "idx": 4700,
+     "act": 5.98,
+     "label": "images or descriptions of people holding various objects"
+    }
+   ],
+   "6": [
+    {
+     "idx": 7941,
+     "act": 18.0,
+     "label": "phrases related to physical transformation or change"
+    },
+    {
+     "idx": 10355,
+     "act": 14.01,
+     "label": "mentions of physical locations"
+    },
+    {
+     "idx": 19708,
+     "act": 9.34,
+     "label": "phrases related to states of matter and transformations between them"
+    },
+    {
+     "idx": 16508,
+     "act": 8.78,
+     "label": "physical actions or movements described in a narrative context"
+    },
+    {
+     "idx": 20973,
+     "act": 7.33,
+     "label": "phrases related to physical actions or movements"
+    },
+    {
+     "idx": 1358,
+     "act": 6.56,
+     "label": "instructions for cutting food items"
+    }
+   ]
+  }
+ },
+ "blocks.11.hook_resid_pre": {
+  "input": "centered",
+  "cos": [
+   1.0,
+   0.989,
+   0.978,
+   0.972,
+   0.973,
+   0.962,
+   0.961
+  ],
+  "positions": {
+   "3": [
+    {
+     "idx": 20524,
+     "act": 22.94,
+     "label": "phrases related to wrapping or covering something"
+    },
+    {
+     "idx": 3229,
+     "act": 16.26,
+     "label": "phrases related to physical positions and conditions"
+    },
+    {
+     "idx": 19097,
+     "act": 16.06,
+     "label": "verbs related to physical manipulation or modification like bending, warping, or crumbling"
+    },
+    {
+     "idx": 19067,
+     "act": 13.12,
+     "label": "physical body positions and movements"
+    },
+    {
+     "idx": 17834,
+     "act": 12.8,
+     "label": "actions related to physical movements or interactions"
+    },
+    {
+     "idx": 22120,
+     "act": 12.29,
+     "label": "phrases related to conversations and interactions between individuals"
+    }
+   ],
+   "6": [
+    {
+     "idx": 5703,
+     "act": 30.08,
+     "label": "words related to cooking instructions, such as cutting, slicing, dicing, and forming"
+    },
+    {
+     "idx": 2319,
+     "act": 21.5,
+     "label": "descriptions of colors and textures"
+    },
+    {
+     "idx": 7674,
+     "act": 20.62,
+     "label": "phrases related to physical actions and violence"
+    },
+    {
+     "idx": 1578,
+     "act": 17.84,
+     "label": "descriptions of physical interactions and movements between individuals"
+    },
+    {
+     "idx": 24332,
+     "act": 16.57,
+     "label": "phrases related to being in a particular situation or environment"
+    },
+    {
+     "idx": 2493,
+     "act": 14.51,
+     "label": "locations or settings described with specific details"
+    }
+   ]
+  }
+ }
+}

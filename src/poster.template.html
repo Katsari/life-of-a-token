@@ -1,0 +1,441 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>The life of a token</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Caveat:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#f2f1ec}canvas{display:block;width:1200px;height:1800px}</style>
+</head><body>
+<canvas id="c"></canvas>
+<script>
+const D = __DATA__;
+const W = 1200, H = 1800, S = window.POSTER_SCALE || +(new URLSearchParams(location.search).get('s')) || 2;
+
+// ---------- seeded randomness ----------
+let seed = 20261101;
+function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const rr = (a, b) => a + (b - a) * rnd();
+function smoothNoise(n, amp) { // 1D value noise, n samples
+  const k = Math.max(2, Math.floor(n / 18)); const pts = Array.from({ length: k + 2 }, () => rr(-amp, amp));
+  return Array.from({ length: n }, (_, i) => { const t = i / n * k, j = Math.floor(t), f = t - j, s = f * f * (3 - 2 * f); return pts[j] * (1 - s) + pts[j + 1] * s; });
+}
+
+// ---------- palette (coloured pencil) ----------
+const C = {
+  paper: '#f2f1ec', graphite: '#36413c', ink: '#1b2420', sepia: '#525c57', madder: '#1e5649', rose: '#5a8f82',
+  indigo: '#2b4c7e', sky: '#8fa9be', ochre: '#c47a2c', sage: '#6e8c7a', cream: '#e6e4dc', quill: '#b5bab4', quillDark: '#5b635e',
+};
+
+// ---------- layers ----------
+const cv = document.getElementById('c'); cv.width = W * S; cv.height = H * S; const out = cv.getContext('2d');
+function layer() { const c = document.createElement('canvas'); c.width = W * S; c.height = H * S; const x = c.getContext('2d'); x.scale(S, S); x.lineCap = 'round'; x.lineJoin = 'round'; return x; }
+let ink = layer();   // drawings, get paper tooth
+const txt = layer();   // lettering, lighter tooth
+
+// ---------- pencil primitives ----------
+function resample(pts, step = 3) {
+  const o = []; for (let i = 0; i < pts.length - 1; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[i + 1]; const d = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.ceil(d / step)); for (let k = 0; k < n; k++) o.push([x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n]); }
+  o.push(pts[pts.length - 1]); return o;
+}
+function pencil(ctx, pts, { w = 1, color = C.graphite, alpha = 0.85, passes = 2, wobble = 0.6 } = {}) {
+  const P = resample(pts);
+  for (let p = 0; p < passes; p++) {
+    const nx = smoothNoise(P.length, wobble), ny = smoothNoise(P.length, wobble);
+    ctx.strokeStyle = color; ctx.globalAlpha = p ? alpha * 0.35 : alpha; ctx.lineWidth = p ? w * 0.7 : w;
+    ctx.beginPath(); ctx.moveTo(P[0][0] + nx[0], P[0][1] + ny[0]);
+    for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0] + nx[i], P[i][1] + ny[i]);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function hatch(ctx, pathFn, { color = C.sepia, alpha = 0.35, angle = -0.9, gap = 2.2, w = 0.9, box, layers = 1 } = {}) {
+  ctx.save(); ctx.beginPath(); pathFn(ctx); ctx.clip();
+  const [x0, y0, x1, y1] = box; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, R = Math.hypot(x1 - x0, y1 - y0) / 2 + 4;
+  for (let L = 0; L < layers; L++) {
+    const a = angle + L * 0.5 + rr(-0.05, 0.05), ca = Math.cos(a), sa = Math.sin(a);
+    for (let t = -R; t < R; t += gap * rr(0.92, 1.08)) {
+      const px = cx - sa * t, py = cy + ca * t;
+      ctx.globalAlpha = alpha * rr(0.8, 1); ctx.strokeStyle = color; ctx.lineWidth = w * rr(0.9, 1.1);
+      ctx.beginPath(); ctx.moveTo(px - ca * R + rr(-2, 2), py - sa * R); ctx.lineTo(px + ca * R + rr(-2, 2), py + sa * R); ctx.stroke();
+    }
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function blob(cx, cy, rx, ry, n = 40, j = 0.08) { const nz = smoothNoise(n + 1, j); return Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI * 2; return [cx + Math.cos(a) * rx * (1 + nz[i % n]), cy + Math.sin(a) * ry * (1 + nz[i % n])]; }); }
+const polyPath = pts => ctx => { ctx.moveTo(...pts[0]); for (const p of pts.slice(1)) ctx.lineTo(...p); ctx.closePath(); };
+
+// ---------- lettering ----------
+const F = { title: '"Fraunces"', hand: '"Caveat"', mono: '"IBM Plex Mono"' };
+function text(s, x, y, { font = F.hand, size = 20, weight = 400, color = C.ink, align = 'left', italic = false, alpha = 1, rot = 0, ctx = txt, base = 'alphabetic', bg = false } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base;
+  ctx.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`;
+  if (bg) { const w = ctx.measureText(s).width + 14; ctx.fillStyle = 'rgba(242,241,236,0.92)'; ctx.fillRect(align === 'center' ? -w / 2 : -7, -size * 0.8, w, size * 1.05); ctx.fillStyle = color; }
+  if (!s.includes('␣')) { ctx.fillText(s, 0, 0); ctx.restore(); return; }
+  const parts = s.split('␣'), sw = size * 0.42, gap = size * 0.06;
+  const total = parts.reduce((a, q) => a + ctx.measureText(q).width, 0) + (parts.length - 1) * (sw + 2 * gap);
+  let cx = align === 'center' ? -total / 2 : align === 'right' ? -total : 0; ctx.textAlign = 'left';
+  parts.forEach((q, i) => {
+    if (i) { const y0 = -size * 0.16, h = size * 0.16; ctx.strokeStyle = color; ctx.lineWidth = Math.max(0.8, size / 18); ctx.globalAlpha = alpha * 0.55;
+      ctx.beginPath(); ctx.moveTo(cx + gap, y0 - h); ctx.lineTo(cx + gap, y0); ctx.lineTo(cx + gap + sw, y0); ctx.lineTo(cx + gap + sw, y0 - h); ctx.stroke(); ctx.globalAlpha = alpha; cx += sw + 2 * gap; }
+    ctx.fillText(q, cx, 0); cx += ctx.measureText(q).width;
+  });
+  ctx.restore();
+}
+// Running text is set in the serif, which reads faster than the handwriting. Sizes passed
+// by callers are in handwriting units, so the serif is scaled down to a matching width.
+function wrap(s, x, y, maxW, o = {}) {
+  if (!o.font) o = { ...o, font: F.title, size: Math.round((o.size || 20) * 0.78 * 10) / 10 };
+  const size = o.size || 20, lh = o.lh || size * 1.3; txt.font = `${o.weight || 400} ${size}px ${o.font}`;
+  const lines = []; for (const para of s.split('\n')) { let line = ''; for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w; if (txt.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; } lines.push(line); }
+  lines.forEach((l, i) => text(l, x, y + i * lh, o)); return y + lines.length * lh;
+}
+const show = t => t.replace(/^ /, '␣');
+const pct = p => (p * 100 >= 10 ? (p * 100).toFixed(1) : (p * 100).toFixed(p * 100 >= 1 ? 1 : 2)) + '%';
+const fmt = n => n.toLocaleString('en-US');
+
+// ---------- geometry ----------
+const T = D.tokens.length, ME = T - 1;
+const laneX = p => p === ME ? 640 : 100 + p * 85;
+const widthOf = n => 30 * Math.log10(Math.max(n, 1.5));
+const Y_TOK = 300, Y0 = 452, LH = 58, Y_END = Y0 + 12 * LH; // stream from depth 0 at Y0 to depth 12 at Y_END
+const yAtt = l => Y0 + l * LH + 16, yMlp = l => Y0 + l * LH + 40, yDepth = k => Y0 + k * LH;
+const norm = v => Math.hypot(...v);
+const midNorm = D.mid.map(norm);
+// norm of my stream at any y, stepping at each add
+function myNormAt(y) {
+  if (y <= Y0) return D.layers[0].norm; if (y >= Y_END) return D.layers[12].norm;
+  const l = Math.min(11, Math.floor((y - Y0) / LH));
+  return y < yAtt(l) ? D.layers[l].norm : y < yMlp(l) ? midNorm[l] : D.layers[l + 1].norm;
+}
+function myVecAt(y) {
+  if (y <= Y0) return D.layers[0].vec; if (y >= Y_END) return D.layers[12].vec;
+  const l = Math.min(11, Math.floor((y - Y0) / LH));
+  return y < yAtt(l) ? D.layers[l].vec : y < yMlp(l) ? D.mid[l] : D.layers[l + 1].vec;
+}
+function laneNormAt(p, y) {
+  if (p === ME) return myNormAt(y);
+  const k = Math.max(0, Math.min(12, (y - Y0) / LH)), a = Math.floor(k), b = Math.min(12, a + 1), f = k - a;
+  return Math.exp(Math.log(D.norms_all[a][p]) * (1 - f) + Math.log(D.norms_all[b][p]) * f);
+}
+const halfW = (p, y) => widthOf(laneNormAt(p, y)) / 2;
+
+// ================= PAPER =================
+function paper() {
+  out.fillStyle = C.paper; out.fillRect(0, 0, W * S, H * S);
+  const img = out.getImageData(0, 0, W * S, H * S), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 6; d[i] += n; d[i + 1] += n; d[i + 2] += n * 0.8; }
+  out.putImageData(img, 0, 0);
+  out.save(); out.scale(S, S);
+  for (let i = 0; i < 900; i++) { const x = rr(0, W), y = rr(0, H), a = rr(0, 6.28), l = rr(2, 9); out.strokeStyle = rnd() < 0.5 ? '#d7dbd5' : '#fafaf6'; out.globalAlpha = rr(0.2, 0.55); out.lineWidth = 0.4; out.beginPath(); out.moveTo(x, y); out.quadraticCurveTo(x + rr(-3, 3), y + rr(-3, 3), x + Math.cos(a) * l, y + Math.sin(a) * l); out.stroke(); }
+  // soft vignette
+  const g = out.createRadialGradient(W / 2, H / 2, 400, W / 2, H / 2, 1150); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(30,60,52,0.09)'); out.globalAlpha = 1; out.fillStyle = g; out.fillRect(0, 0, W, H);
+  out.restore();
+}
+
+// ================= HEADER =================
+function header() {
+  text('AN ILLUSTRATED GPT-2', 64, 70, { font: F.mono, size: 13, color: C.sepia, weight: 500 });
+  text('The life of a token', 60, 150, { font: F.title, size: 74, weight: 800, color: C.ink });
+  text('one word’s trip through GPT-2 small (124 million parameters), drawn from its real numbers', 64, 192, { font: F.title, size: 23, italic: true, color: C.graphite });
+  // the sentence, as read
+  text('“The hedgehog curled up into a …”', 1136, 112, { font: F.hand, size: 34, weight: 600, align: 'right', color: C.madder });
+  text('what comes next?', 1136, 142, { font: F.hand, size: 25, align: 'right', color: C.graphite });
+  pencil(ink, [[64, 214], [1136, 214]], { w: 1.1, color: C.graphite, alpha: 0.7 });
+}
+
+// ================= TOKENS =================
+function tokens() {
+  text('1 · cut into tokens', 64, 232, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
+  for (let p = 0; p < T; p++) {
+    const x = laneX(p), me = p === ME; txt.font = `600 ${me ? 26 : 22}px ${F.hand}`;
+    const tw = Math.max(34, txt.measureText(show(D.tokens[p])).width / 2 + 14), b = blob(x, Y_TOK, tw, 25, 40, 0.06);
+    hatch(ink, polyPath(b), { color: me ? C.ochre : C.quill, alpha: me ? 0.55 : 0.45, gap: 1.8, box: [x - tw - 4, Y_TOK - 30, x + tw + 4, Y_TOK + 30], layers: 2 });
+    pencil(ink, b, { w: 1.1, color: C.ink, alpha: 0.75 });
+    text(show(D.tokens[p]), x, Y_TOK + 8, { font: F.hand, size: me ? 26 : 22, weight: 600, align: 'center' });
+    text('#' + D.ids[p], x, Y_TOK + 46, { font: F.mono, size: 11, align: 'center', color: C.graphite });
+    text('pos ' + p, x, Y_TOK + 60, { font: F.mono, size: 10, align: 'center', color: C.sepia });
+  }
+  // brace over hedge + hog
+  const xa = laneX(1) - 30, xb = laneX(2) + 30;
+  pencil(ink, [[xa, 272], [xa + 6, 265], [(xa + xb) / 2 - 6, 265], [(xa + xb) / 2, 258], [(xa + xb) / 2 + 6, 265], [xb - 6, 265], [xb, 272]], { w: 1, color: C.madder });
+  text('one word, two tokens', (xa + xb) / 2, 253, { font: F.hand, size: 19, align: 'center', color: C.madder });
+  text('we follow this one  →', laneX(ME) - 36, Y_TOK - 36, { font: F.hand, size: 20, color: C.madder, align: 'right', rot: 0.06 });
+}
+
+// ================= EMBEDDING =================
+function barcode(ctx, v, x, y, w, h) {
+  const sd = Math.sqrt(v.reduce((a, b) => a + b * b, 0) / v.length);
+  for (let i = 0; i < v.length; i++) {
+    const z = Math.max(-1, Math.min(1, v[i] / (2.5 * sd)));
+    ctx.globalAlpha = 0.25 + 0.75 * Math.abs(z); ctx.fillStyle = z > 0 ? C.ochre : C.indigo;
+    ctx.fillRect(x + i * w / v.length, y + rr(-0.3, 0.3), w / v.length + 0.25, h * (0.35 + 0.65 * Math.abs(z)));
+  }
+  ctx.globalAlpha = 1; pencil(ink, [[x - 2, y - 2], [x + w + 2, y - 2], [x + w + 2, y + h + 2], [x - 2, y + h + 2], [x - 2, y - 2]], { w: 0.7, alpha: 0.6, passes: 1 });
+}
+function embedding() {
+  const x = 705, w = 425;
+  text('2 · look each token up', 705, 252, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
+  text('row 257 of the token table (50,257 rows × 768)', x, 290, { font: F.hand, size: 19 });
+  barcode(ink, D.emb_tok, x, 297, w, 14);
+  text('+  row 6 of the position table (1,024 rows × 768)', x, 336, { font: F.hand, size: 19 });
+  barcode(ink, D.emb_pos, x, 343, w, 14);
+  text('= 768 numbers. That’s the token now.', x, 384, { font: F.hand, size: 19, color: C.madder, weight: 600 });
+  // arrow from strips into my stream
+  const ax = laneX(ME) + 26, ay = Y0 - 40;
+  pencil(ink, [[x - 4, 377], [x - 30, 390], [ax, ay]], { w: 1, color: C.madder });
+  pencil(ink, [[ax + 2, ay - 9], [ax, ay], [ax + 9, ay - 2]], { w: 1, color: C.madder });
+}
+
+// ================= STREAMS =================
+function laneEdges(p, y0, y1, step = 2) { const L = [], R = []; for (let y = y0; y <= y1; y += step) { const h = halfW(p, y); L.push([laneX(p) - h, y]); R.push([laneX(p) + h, y]); } return [L, R]; }
+function otherStreams() {
+  for (let p = 0; p < ME; p++) {
+    const [L, R] = laneEdges(p, Y0 - 50, Y_END);
+    const poly = [...L, ...R.reverse()]; R.reverse();
+    hatch(ink, polyPath(poly), { color: p === 0 ? C.sky : C.quill, alpha: p === 0 ? 0.45 : 0.3, angle: -1.45, gap: 1.6, box: [laneX(p) - 45, Y0 - 50, laneX(p) + 45, Y_END], layers: 2 });
+    pencil(ink, L, { w: 0.8, alpha: 0.55, passes: 1 }); pencil(ink, R, { w: 0.8, alpha: 0.55, passes: 1 });
+    // fade at the bottom: each stream ends, only the last one is read out
+    pencil(ink, [[laneX(p) - 6, Y_END + 6], [laneX(p), Y_END + 12], [laneX(p) + 6, Y_END + 6]], { w: 0.8, alpha: 0.5, passes: 1 });
+  }
+  // a few ripples in the lake of "The"
+  for (let i = 0; i < 14; i++) { const y = rr(Y0 + 180, Y_END - 40), x = laneX(0) + rr(-18, 12); pencil(ink, [[x, y], [x + 4, y - 1.2], [x + 9, y]], { w: 0.6, color: C.indigo, alpha: 0.5, passes: 1 }); }
+}
+function myStream() {
+  // each pixel row shows the real 768-number vector at that depth
+  const yTop = Y0 - 50, yBot = Y_END, cx = laneX(ME);
+  const off = document.createElement('canvas'); off.width = W * S; off.height = H * S; const o = off.getContext('2d');
+  const img = o.createImageData(W * S, H * S), d = img.data;
+  const pal = (z) => { // z in [-1,1] -> rgb
+    const neg = [43, 76, 126], mid = [238, 237, 230], pos = [196, 122, 44];
+    const t = Math.abs(z), c = z < 0 ? neg : pos; return mid.map((m, i) => m + (c[i] - m) * Math.pow(t, 0.5));
+  };
+  const colGrain = Array.from({ length: 400 }, () => rr(0.96, 1.02));
+  let cacheY = null, cache = null;
+  for (let py = yTop * S; py < yBot * S; py++) {
+    const y = py / S, v = myVecAt(y), hw = widthOf(myNormAt(y)) / 2, n = Math.max(1, Math.round(2 * hw * S));
+    let bins = cache;
+    if (cacheY !== v || !cache || cache.length !== n) {
+      bins = new Array(n).fill(0);
+      for (let i = 0; i < 768; i++) bins[Math.min(n - 1, Math.floor(i / 768 * n))] += v[i] * n / 768;
+      const sd = Math.sqrt(bins.reduce((a, b) => a + b * b, 0) / n) || 1; bins = bins.map(b => Math.max(-1, Math.min(1, b / (1.4 * sd))));
+      cache = bins; cacheY = v;
+    }
+    const x0 = Math.round((cx - hw) * S);
+    for (let k = 0; k < n; k++) {
+      const [r, g, b] = pal(bins[k]); const gr = colGrain[k % 400], i = (py * W * S + x0 + k) * 4;
+      d[i] = r * gr; d[i + 1] = g * gr; d[i + 2] = b * gr; d[i + 3] = 250;
+    }
+  }
+  o.putImageData(img, 0, 0);
+  ink.save(); ink.setTransform(1, 0, 0, 1, 0, 0); ink.drawImage(off, 0, 0); ink.restore();
+  off.width = off.height = 0; // release the pixel buffer now; phones cap total canvas memory
+  const [L, R] = laneEdges(ME, yTop, yBot, 1.5);
+  pencil(ink, L, { w: 1.2, color: C.ink, alpha: 0.8 }); pencil(ink, R, { w: 1.2, color: C.ink, alpha: 0.8 });
+}
+
+// ================= BLOCKS: attention threads + MLP =================
+function blocks() {
+  for (let l = 0; l < 12; l++) {
+    const ya = yAtt(l), ym = yMlp(l), cx = laneX(ME);
+    // block label on the far left gutter
+    text(String(l + 1).padStart(2, '0'), 30, ya + 12, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
+    // 12 heads, one thread each, to the token that head reads most
+    for (let h = 0; h < 12; h++) {
+      const a = D.attn[l][h]; let j = 0; for (let k = 1; k < T; k++) if (a[k] > a[j]) j = k;
+      const wgt = a[j], yy = ya - 7 + h * 1.25;
+      const sink = j === 0, special = (l === 3 && h === 9) || (l === 4 && h === 11);
+      const col = sink ? C.graphite : C.madder, al = special ? 1 : sink ? 0.3 + 0.35 * wgt : 0.85;
+      if (j === ME) { // reads itself: a small loop
+        const sx = cx + halfW(ME, yy); pencil(ink, Array.from({ length: 19 }, (_, i) => { const a = Math.PI + i / 18 * Math.PI * 2; return [sx + 5 + 5 * Math.cos(a), yy - 1 + 4 * Math.sin(a)]; }), { w: 0.4 + 1.6 * wgt, color: C.rose, alpha: 0.7, passes: 1, wobble: 0.3 }); continue;
+      }
+      const x1 = cx - halfW(ME, yy), x2 = laneX(j) + halfW(j, yy) * 0.2, dist = x1 - x2, sag = 3 + dist * 0.035 + h * 0.25;
+      const pts = []; for (let t = 0; t <= 1.0001; t += 0.04) pts.push([x1 + (x2 - x1) * t, yy + 4 * sag * t * (1 - t)]);
+      pencil(ink, pts, { w: sink ? 0.4 + 1.2 * wgt : 0.6 + 2.6 * wgt, color: col, alpha: al, passes: 1, wobble: 0.35 });
+      ink.globalAlpha = al; ink.fillStyle = col; ink.beginPath(); ink.arc(x2, yy, 0.6 + 1.4 * wgt, 0, 6.3); ink.fill(); ink.globalAlpha = 1;
+    }
+    // MLP: a band of 3,072 neurons; the lit ones are the ones that fire for this token
+    const hw = halfW(ME, ym) + 8, on = D.mlp_active[l], x0 = cx - hw, bw = 2 * hw;
+    ink.fillStyle = '#f7f6f2'; ink.fillRect(x0, ym - 5.5, bw, 11);
+    const fired = Math.round(64 * on / 3072);
+    for (let i = 0; i < 64; i++) { const fire = i < fired; ink.fillStyle = fire ? '#c47a2c' : '#c5cac4'; ink.beginPath(); ink.arc(x0 + 3 + (i % 32) * (bw - 6) / 31, ym - 2.4 + Math.floor(i / 32) * 4.8, fire ? 1.7 : 0.8, 0, 6.3); ink.fill(); }
+    pencil(ink, [[x0, ym - 5.5], [x0 + bw, ym - 5.5], [x0 + bw, ym + 5.5], [x0, ym + 5.5], [x0, ym - 5.5]], { w: 0.9, color: C.ink, alpha: 0.8, passes: 1, wobble: 0.2 });
+  }
+  text('BLOCK', 22, Y0 - 6, { font: F.mono, size: 10, color: C.sepia, weight: 500 });
+  // call-outs for the two named heads
+  const yc = yAtt(3) + 3, ycx = (laneX(3) + laneX(ME)) / 2;
+  text('block 4, head 10: 74% on ␣curled', ycx - 60, yc + 28, { font: F.hand, size: 17, color: C.madder, weight: 600, rot: -0.03, bg: true });
+  const yp = yAtt(4) + 7; text('block 5, head 12: 100% on ␣into', ycx - 34, yp + 30, { font: F.hand, size: 17, color: C.madder, weight: 600, rot: -0.03, bg: true });
+}
+
+// ================= LOGIT LENS column =================
+function lens() {
+  const x = 705; text('3 · what it would say, if it stopped here', x, Y0 - 22, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
+  for (let k = 0; k <= 12; k++) {
+    const L = D.layers[k], y = k === 0 ? Y0 + 12 : yMlp(k - 1) + 10;
+    const [w, p] = L.top[0], isBall = w === ' ball', size = 16 + Math.min(24, 40 * p);
+    pencil(ink, [[laneX(ME) + halfW(ME, y) + 4, y - 4], [x - 8, y - 4]], { w: 0.5, color: C.graphite, alpha: 0.35, passes: 1, wobble: 0.2 });
+    text(show(w), x, y + 2, { font: F.hand, size, weight: 700, color: isBall ? C.madder : C.ink });
+    txt.font = `700 ${size}px ${F.hand}`; const ww = txt.measureText(show(w)).width;
+    text(pct(p), x + ww + 8, y + 1, { font: F.mono, size: 11, color: C.graphite });
+    const tail = isBall ? '' : ` · ball is #${fmt(L.rank_ball)}`;
+    text((k === 0 ? 'before block 1' : `after block ${k}`) + tail, x + 1, y + 15, { font: F.mono, size: 9.5, color: C.sepia });
+  }
+}
+
+// ================= NOTES column =================
+function notes() {
+  const x = 932, w = 232; let y;
+  const note = (n, title, body, yy) => { text(n, x - 22, yy + 1, { font: F.title, size: 18, weight: 800, color: C.madder }); text(title, x, yy, { font: F.title, size: 16, weight: 600 }); return wrap(body, x, yy + 20, w, { size: 18, lh: 18.5, color: C.graphite }); };
+  y = note('a', 'The stream', 'Each token flows down its own stream of 768 numbers. Every block reads the stream and adds to it. Nothing gets overwritten.', 470);
+  y = note('b', 'How to read it', 'Across the stream are its 768 numbers, ochre for plus and blue for minus. The width shows the vector’s length on a log scale, from 4.8 to 424.', y + 13);
+  y = note('c', 'Attention', 'Attention is the only place where one stream reads another. Each block has 12 heads. A thread is one head, drawn to the token it reads the most.', y + 13);
+  y = note('d', 'A head that joins words', 'Block 5, head 12 reads the token just before. From hog it reads ␣hedge (0.99996). From ␣a it reads ␣into.', y + 13);
+  y = note('e', 'The sink', '89 of 144 heads put over half their attention on “The”. Its vector reaches length 2,990. Heads with nothing useful to read put their weight there.', y + 13);
+  y = note('f', 'MLP', 'Then each block widens the stream to 3,072 neurons and back. The yellow beads show the share that fire for ␣a: 290 to 828.', y + 13);
+  y = note('g', 'The guess forms', 'The middle column reads the stream early, with a trick called the logit lens. The guess goes from generic words to small, then ball.', y + 13);
+}
+
+// ================= OUTPUT =================
+function output() {
+  const cx = laneX(ME), y = Y_END + 18;
+  text('4 · one last LayerNorm, then the token table again', 64, 1202, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
+  const yy = wrap('The same 50,257-row table from step 2, turned around, gives every token a score. Softmax turns the scores into probabilities that add up to 100%.', 64, 1224, 345, { size: 18.5, lh: 19, color: C.graphite });
+  text('5 · a probability for every next token', 64, yy + 14, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
+  wrap('The stream splits by probability. Each channel is as wide as its probability. The model never picks a word. The code around it does, often by sampling.', 64, yy + 36, 300, { size: 18.5, lh: 19, color: C.graphite });
+  // the tied-weights loop: a thin line from the token table down the right edge
+  const pts = [[1134, 304], [1170, 330], [1176, 600], [1174, 900], [1176, 1150], [1120, Y_END - 4], [laneX(ME) + halfW(ME, Y_END) + 12, Y_END + 9]];
+  pencil(ink, pts, { w: 0.8, color: C.madder, alpha: 0.6, passes: 1 });
+  text('the same token table, reused at the end', 1184, 560, { font: F.hand, size: 16, color: C.madder, rot: Math.PI / 2 });
+  // LayerNorm gate across my stream
+  const hw = halfW(ME, Y_END) + 10;
+  hatch(ink, polyPath([[cx - hw, Y_END + 4], [cx + hw, Y_END + 4], [cx + hw, Y_END + 14], [cx - hw, Y_END + 14]]), { color: C.sage, alpha: 0.7, gap: 1.4, box: [cx - hw, Y_END, cx + hw, Y_END + 16], layers: 2 });
+  pencil(ink, [[cx - hw, Y_END + 4], [cx + hw, Y_END + 4], [cx + hw, Y_END + 14], [cx - hw, Y_END + 14], [cx - hw, Y_END + 4]], { w: 0.8, alpha: 0.7, passes: 1 });
+}
+
+// ================= DELTA =================
+function delta() {
+  const cx = laneX(ME), y0 = Y_END + 16, y1 = 1500, W0 = widthOf(D.layers[12].norm), K = 520;
+  const top = D.final_top.map(([w, p]) => ({ w, p })), rest = { w: 'rest', p: D.rest_prob };
+  // order across the stream: the rest (left), ball, then the others by probability (right)
+  const order = [rest, top[0], ...top.slice(1)];
+  const ends = new Map(); ends.set(rest, 110); ends.set(top[0], 360);
+  top.slice(1).forEach((t, i) => ends.set(t, 668 + i * 47));
+  let acc = cx - W0 / 2;
+  const ribbon = (sx0, sx1, ex0, ex1, col, al, layers) => {
+    const N = 60, L = [], R = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, e = t * t * (3 - 2 * t), yy = y0 + (y1 - y0) * t; L.push([sx0 + (ex0 - sx0) * e, yy]); R.push([sx1 + (ex1 - sx1) * e, yy]); }
+    const poly = [...L, ...R.slice().reverse()];
+    hatch(ink, polyPath(poly), { color: col, alpha: al, angle: -1.3, gap: 1.5, box: [Math.min(sx0, ex0) - 4, y0, Math.max(sx1, ex1) + 4, y1], layers });
+    pencil(ink, L, { w: 0.8, alpha: 0.6, passes: 1 }); pencil(ink, R, { w: 0.8, alpha: 0.6, passes: 1 });
+  };
+  for (const t of order) {
+    const sw = t.p * W0, ew = Math.max(1.4, t.p * K), ex = ends.get(t);
+    if (t === rest) { // fan of hairlines: tens of thousands of unlikely tokens
+      for (let i = 0; i < 46; i++) { const f = i / 45, sx = acc + f * sw, exx = 40 + f * 150, pts = []; for (let s = 0; s <= 1.0001; s += 0.05) { const e = s * s * (3 - 2 * s); pts.push([sx + (exx - sx) * e, y0 + (y1 - 20 - y0) * s]); } pencil(ink, pts, { w: 0.45, color: C.sky, alpha: 0.55, passes: 1, wobble: 0.4 }); }
+    } else {
+      ribbon(acc, acc + sw, ex - ew / 2, ex + ew / 2, t === top[0] ? C.madder : C.sky, t === top[0] ? 0.55 : 0.7, 2);
+    }
+    acc += sw;
+  }
+  // labels
+  top.slice(1).forEach(t => { const ex = ends.get(t); text(show(t.w), ex + 4, y1 + 12, { font: F.hand, size: 21, weight: 600, rot: Math.PI / 2.6 }); text(pct(t.p), ex - 3, y1 + 14, { font: F.mono, size: 10, color: C.graphite, rot: Math.PI / 2.6 }); });
+  wrap('the other 50,245 tokens', 40, y1 + 6, 170, { font: F.hand, size: 20, weight: 600 });
+  text(pct(rest.p) + ' together', 40, y1 + 48, { font: F.mono, size: 11, color: C.graphite });
+}
+
+// ================= THE HEDGEHOG (curled into a ball) =================
+function hedgehog(cx, cy, r) {
+  const fx = cx + r * 0.36, fy = cy + r * 0.42, frx = r * 0.44, fry = r * 0.33, fa = -0.55; // face ellipse
+  const inFace = (x, y, m = 1) => { const dx = x - fx, dy = y - fy, u = (dx * Math.cos(-fa) - dy * Math.sin(-fa)) / (frx * m), v = (dx * Math.sin(-fa) + dy * Math.cos(-fa)) / (fry * m); return u * u + v * v < 1; };
+  const ell = (m, a0, a1, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; const x = Math.cos(a) * frx * m, y = Math.sin(a) * fry * m; return [fx + x * Math.cos(fa) - y * Math.sin(fa), fy + x * Math.sin(fa) + y * Math.cos(fa)]; });
+  // soft shadow
+  hatch(ink, polyPath(blob(cx + 4, cy + r * 1.0, r * 0.95, 6, 30, 0.03)), { color: C.graphite, alpha: 0.28, gap: 1.5, angle: 0.05, box: [cx - r, cy + r * 0.9, cx + r + 10, cy + r + 10] });
+  // body: a calm round shape, lighter toward the top left
+  const body = blob(cx, cy, r, r * 0.96, 80, 0.008);
+  hatch(ink, polyPath(body), { color: '#d6cab8', alpha: 0.6, gap: 1.2, angle: -0.8, box: [cx - r, cy - r, cx + r, cy + r], layers: 2 });
+  hatch(ink, ctx => { ctx.arc(cx + r * 0.25, cy + r * 0.2, r * 0.85, 0, 6.3); }, { color: '#a8998a', alpha: 0.22, gap: 1.6, angle: -0.8, box: [cx - r, cy - r, cx + r * 1.1, cy + r * 1.1] });
+  // quills: tidy rows of short swept strokes
+  for (let k = 0; k < 5; k++) {
+    const rad = r * (0.28 + k * 0.15), n = Math.round(2 * Math.PI * rad / 13);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + k * 0.21, x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad * 0.96;
+      if (inFace(x, y, 1.32)) continue;
+      const sw = a + 0.55, len = 6.5 + k * 0.6;
+      pencil(ink, [[x, y], [x + Math.cos(sw) * len, y + Math.sin(sw) * len]], { w: 1.4, color: (i + k) % 3 ? C.quillDark : '#f7efe0', alpha: 0.9, passes: 1, wobble: 0.05 });
+    }
+  }
+  // spiky fringe on the back
+  for (let i = 0; i < 44; i++) {
+    const a = i / 44 * Math.PI * 2, x = cx + Math.cos(a) * r * 0.99, y = cy + Math.sin(a) * r * 0.95;
+    if (inFace(x, y, 1.35)) continue;
+    const sw = a + 0.5; pencil(ink, [[x - Math.cos(a) * 2, y - Math.sin(a) * 2], [x + Math.cos(sw) * 6, y + Math.sin(sw) * 6]], { w: 1.2, color: C.quillDark, alpha: 0.85, passes: 1, wobble: 0.05 });
+  }
+  // face
+  const face = ell(1, 0, Math.PI * 2, 48);
+  hatch(ink, polyPath(face), { color: '#f1e2c6', alpha: 0.95, gap: 1, angle: -0.6, box: [fx - frx, fy - frx, fx + frx, fy + frx], layers: 2 });
+  pencil(ink, face, { w: 1, color: C.ink, alpha: 0.6, passes: 1, wobble: 0.1 });
+  // ear
+  const [ex2, ey2] = ell(1, -Math.PI * 0.42, -Math.PI * 0.42, 1)[0]; const ear = blob(ex2 + 2, ey2 - 1, 6.5, 5.5, 18, 0.02);
+  hatch(ink, polyPath(ear), { color: '#e8c9a8', alpha: 1, gap: 0.9, box: [ex2 - 6, ey2 - 8, ex2 + 10, ey2 + 6] }); pencil(ink, ear, { w: 0.9, alpha: 0.6, passes: 1, wobble: 0.05 });
+  // nose at the snout tip, closed eye, cheek
+  const sd = Math.PI * 0.8, sbx = fx + Math.cos(sd) * frx * 0.78, sby = fy + Math.sin(sd) * fry * 1.05;
+  const snout = Array.from({ length: 25 }, (_, i) => { const a = i / 24 * Math.PI * 2, u = Math.cos(a) * 11 * (Math.cos(a) > 0 ? 1.25 : 0.8), v = Math.sin(a) * 7.5; return [sbx + u * Math.cos(sd) - v * Math.sin(sd), sby + u * Math.sin(sd) + v * Math.cos(sd)]; });
+  hatch(ink, polyPath(snout), { color: '#f1e2c6', alpha: 1, gap: 0.9, angle: -0.6, box: [sbx - 16, sby - 16, sbx + 16, sby + 16], layers: 2 });
+  pencil(ink, snout.slice(0, 9).concat(snout.slice(17)), { w: 0.9, color: C.ink, alpha: 0.6, passes: 1, wobble: 0.05 });
+  const nx0 = sbx + Math.cos(sd) * 13.2, ny0 = sby + Math.sin(sd) * 13.2;
+  ink.fillStyle = C.ink; ink.beginPath(); ink.ellipse(nx0, ny0, 3.8, 3.1, sd, 0, 6.3); ink.fill();
+  ink.fillStyle = '#ffffff'; ink.globalAlpha = 0.7; ink.beginPath(); ink.arc(nx0 - 1.2, ny0 - 1.2, 1, 0, 6.3); ink.fill(); ink.globalAlpha = 1;
+  const exy = [fx - r * 0.06, fy - r * 0.02]; pencil(ink, Array.from({ length: 9 }, (_, i) => { const a = Math.PI * 0.15 + i / 8 * Math.PI * 0.7; return [exy[0] + Math.cos(a) * 5, exy[1] + Math.sin(a) * 3.2 - 2]; }), { w: 1.6, color: C.ink, alpha: 0.9, passes: 1, wobble: 0.03 });
+  ink.globalAlpha = 0.45; ink.fillStyle = '#e48c84'; ink.beginPath(); ink.ellipse(fx + r * 0.02, fy + r * 0.12, 6.5, 4.2, fa, 0, 6.3); ink.fill(); ink.globalAlpha = 1;
+  // tiny paws
+  for (const [px, py] of [[fx - r * 0.12, fy + r * 0.36], [fx + r * 0.08, fy + r * 0.4]]) { const paw = blob(px, py, 5, 3.6, 14, 0.03); hatch(ink, polyPath(paw), { color: '#e3c3a2', alpha: 1, gap: 0.8, box: [px - 6, py - 5, px + 6, py + 5] }); pencil(ink, paw, { w: 0.8, alpha: 0.55, passes: 1, wobble: 0.05 }); }
+}
+function ballLabel() {
+  text('␣ball', 450, 1585, { font: F.title, size: 64, weight: 800, color: C.madder });
+  text(pct(D.final_top[0][1]), 452, 1620, { font: F.mono, size: 22, weight: 500, color: C.ink });
+  wrap('the hedgehog does what hedgehogs do', 452, 1648, 250, { font: F.hand, size: 21, color: C.graphite });
+}
+
+// ================= FOOTER =================
+function marks() {
+  const m = (ch, x, y) => { txt.fillStyle = 'rgba(242,241,236,0.94)'; txt.beginPath(); txt.arc(x, y, 9.5, 0, 6.3); txt.fill(); txt.strokeStyle = C.madder; txt.lineWidth = 1.2; txt.stroke(); text(ch, x, y + 4.5, { font: F.title, size: 13, weight: 800, color: C.madder, align: 'center' }); };
+  const cx = laneX(ME);
+  m('a', cx - halfW(ME, Y0 - 30) - 16, Y0 - 30);
+  m('b', cx - halfW(ME, Y_END - 26) - 16, Y_END - 26 + 8);
+  m('c', laneX(4) + 4, yAtt(1) - 14);
+  m('d', laneX(4) - 30, yAtt(4) + 30);
+  m('e', laneX(0), yAtt(5) + 26);
+  m('f', cx + halfW(ME, yMlp(0)) + 22, yMlp(0));
+  m('g', 692, Y0 - 26);
+  text('␣ marks the space in front of a token', 64, 386, { font: F.mono, size: 11, color: C.sepia });
+}
+function legend() {
+  const x = 748, y = 1606;
+  text('HOW TO READ IT', x, y, { font: F.mono, size: 11, color: C.sepia, weight: 500 });
+  pencil(ink, [[x, y + 18], [x + 36, y + 22]], { w: 2.2, color: C.madder, passes: 1 }); text('a head reading a word', x + 46, y + 25, { size: 18 });
+  pencil(ink, [[x, y + 42], [x + 36, y + 46]], { w: 0.9, color: C.graphite, alpha: 0.5, passes: 1 }); text('a head reading “The”', x + 46, y + 49, { size: 18 });
+  const bz = Array.from({ length: 60 }, (_, i) => (i / 59) * 2 - 1); barcode(ink, bz, x + 232, y + 13, 70, 10); text('−  0  +', x + 312, y + 23, { font: F.mono, size: 11, color: C.graphite });
+  text('one stream’s 768 numbers', x + 232, y + 49, { size: 18 });
+  for (let i = 0; i < 8; i++) { ink.globalAlpha = i < 3 ? 0.95 : 0.35; ink.fillStyle = i < 3 ? '#c47a2c' : '#c5cac4'; ink.beginPath(); ink.arc(x + 4 + i * 5, y + 67, i < 3 ? 1.6 : 0.8, 0, 6.3); ink.fill(); } ink.globalAlpha = 1;
+  text('MLP neurons that fire', x + 46, y + 72, { size: 18 });
+}
+function footer() {
+}
+
+// ================= TOOTH + COMPOSE =================
+function tooth(ctx, strength) {
+  const c = ctx.canvas, x = c.getContext('2d'); const img = x.getImageData(0, 0, c.width, c.height), d = img.data;
+  for (let i = 3; i < d.length; i += 4) if (d[i]) { const n = rnd(); if (n < strength) d[i] *= n / strength * 0.6; }
+  x.putImageData(img, 0, 0);
+}
+
+document.fonts.ready.then(async () => {
+  await Promise.all([`800 40px ${F.title}`, `italic 400 20px ${F.title}`, `600 20px ${F.title}`, `400 20px ${F.hand}`, `700 20px ${F.hand}`, `400 12px ${F.mono}`, `500 12px ${F.mono}`].map(f => document.fonts.load(f)));
+  paper(); header(); tokens(); embedding(); otherStreams(); myStream(); blocks(); lens(); notes(); output(); delta(); ballLabel(); legend(); footer(); marks();
+  const main = ink, hog = layer(); ink = hog; hedgehog(360, 1580, 62); ink = main;
+  tooth(ink, 0.015); tooth(hog, 0.04);
+  if (window.ANIM) { window.ANIM({ out, ink: main.canvas, txt: txt.canvas, hog: hog.canvas, W, H, S, geo: { Y0, Y_END, LH, meX: laneX(ME) } }); return; }
+  for (const c of [main.canvas, hog.canvas]) { out.globalCompositeOperation = 'multiply'; out.drawImage(c, 0, 0); }
+  out.globalCompositeOperation = 'source-over'; out.drawImage(txt.canvas, 0, 0);
+  document.title = 'DONE';
+});
+</script></body></html>

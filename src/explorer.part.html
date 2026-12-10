@@ -1,0 +1,120 @@
+<style>
+.explorer { margin-top: 24px; display: grid; gap: 20px; }
+.xpresets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.xpresets .plab { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sepia); margin-right: 4px; }
+.xpresets button { font-family: var(--mono); font-size: 0.76rem; padding: 6px 11px; border: 1px solid var(--rule); background: var(--paper-panel); color: var(--ink); border-radius: 999px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.xpresets button:hover { border-color: var(--madder); background: var(--paper-deep); }
+.xpresets button[aria-pressed="true"] { border-color: var(--madder); color: var(--madder); background: rgba(30, 86, 73, 0.09); }
+.blocks { display: flex; flex-wrap: wrap; gap: 6px; }
+.blocks button { font-family: var(--mono); font-size: 0.84rem; min-width: 2.6rem; padding: 8px 0; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 4px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.blocks button[aria-pressed="true"] { background: var(--madder); border-color: var(--madder); color: var(--paper); }
+.blocks button:focus-visible, .xpresets button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.xpanels { display: grid; gap: 28px; }
+@media (min-width: 860px) { .xpanels { grid-template-columns: max-content minmax(0, 1fr); column-gap: 48px; } }
+.xside { display: grid; gap: 26px 40px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); align-content: start; }
+.xpanel h3 { font-size: 1.1rem; font-weight: 600; margin: 0 0 4px; }
+.xpanel .sub { font-family: var(--mono); font-size: 0.74rem; color: var(--sepia); margin: 0 0 10px; line-height: 1.45; }
+.scroll { overflow-x: auto; }
+table.attn { border-collapse: collapse; font-family: var(--mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+table.attn th { font-weight: 500; color: var(--sepia); padding: 3px 4px; text-align: center; white-space: nowrap; }
+table.attn th.tk { font-family: var(--hand); font-size: 1.05rem; color: var(--ink); font-weight: 700; }
+table.attn td { width: 3.1rem; height: 2rem; text-align: center; border: 1px solid var(--paper); color: var(--ink); }
+table.attn td.off { width: 3.8rem; background: none; border-left: 1px solid var(--rule); }
+.bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; font-family: var(--mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.bars .w { font-family: var(--hand); font-size: 1.15rem; font-weight: 700; white-space: nowrap; }
+.bars .bar { height: 10px; background: var(--paper-deep); border-radius: 2px; overflow: hidden; }
+.bars .bar i { display: block; height: 100%; background: var(--madder); }
+.bars .bar i.blue { background: var(--indigo); }
+.feats { margin: 0; padding-left: 1.15em; }
+.feats li { margin-bottom: 8px; font-size: 0.96rem; line-height: 1.45; }
+.feats .act { font-family: var(--mono); font-size: 0.74rem; color: var(--sepia); white-space: nowrap; }
+.empty { color: var(--sepia); font-style: italic; margin: 0; }
+</style>
+
+<h2 id="explore">Block inspector</h2>
+<p class="hint">Pick any block from 1 to 12, or jump to a key moment below. Every panel shows the <span class="tok"><i class="sp"></i>a</span> stream at that depth.</p>
+<div class="explorer">
+  <div class="xpresets" role="group" aria-label="Notable blocks">
+    <span class="plab">Jump to</span>
+    <button type="button" data-jump="1">Block 1: head 11 zero-ablation drop</button>
+    <button type="button" data-jump="4">Block 4: head 10 reads curled</button>
+    <button type="button" data-jump="10">Block 10: ball takes first place</button>
+  </div>
+  <div class="blocks" role="group" aria-label="Block"></div>
+  <div class="xpanels">
+    <section class="xpanel">
+      <h3>Attention from <span class="tok"><i class="sp"></i>a</span></h3>
+      <p class="sub">Each row is one head. Darker cells carry higher weight. Last column: ␣ball probability when that head is zeroed out (64.2% normally).</p>
+      <div class="scroll"><table class="attn" id="attn"></table></div>
+    </section>
+    <div class="xside">
+      <section class="xpanel">
+        <h3>Early guess (logit lens)</h3>
+        <p class="sub">Top next-token predictions when reading the stream out right after this block.</p>
+        <div class="bars" id="lens"></div>
+      </section>
+      <section class="xpanel">
+        <h3>Single-token patching</h3>
+        <p class="sub">Share of ␣ball recovered in the walked run when one stream is copied from the curled run.</p>
+        <div class="bars" id="patch"></div>
+      </section>
+      <section class="xpanel">
+        <h3>Top sparse autoencoder features</h3>
+        <p class="sub">Four strongest active features on the ␣a stream. Labels are automated Neuronpedia summaries, so treat them as rough hints.</p>
+        <div id="feats"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const D = window.__TOKEN_DATA__, I = __INTERP__, SAE = __SAE__;
+  const pctf = p => (p * 100 >= 10 ? (p * 100).toFixed(1) : (p * 100).toFixed(p * 100 >= 1 ? 1 : 2)) + '%';
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tokHTML = t => t.startsWith(' ') ? '<i class="sp"></i>' + esc(t.slice(1)) : esc(t);
+  const saeAt = {};
+  for (const k of Object.keys(SAE)) {
+    const l = +k.split('.')[1];
+    saeAt[k.includes('post') ? l + 1 : l] = SAE[k];
+  }
+  const nav = document.querySelector('.blocks');
+  const presets = document.querySelectorAll('.xpresets button');
+  let cur = 4;
+  for (let b = 1; b <= 12; b++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = b;
+    btn.setAttribute('aria-label', 'Block ' + b);
+    btn.addEventListener('click', () => { cur = b; render(); });
+    nav.appendChild(btn);
+  }
+  presets.forEach(btn => btn.addEventListener('click', () => { cur = +btn.dataset.jump; render(); }));
+
+  const bars = (el, rows, cls = '') => {
+    const max = Math.max(...rows.map(r => r[1]), 1e-9);
+    el.innerHTML = rows.map(([w, v, label]) => `<span class="w">${w}</span><span class="bar"><i class="${cls}" style="width:${Math.max(0.5, 100 * v / max)}%"></i></span><span>${label ?? pctf(v)}</span>`).join('');
+  };
+
+  function render() {
+    nav.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === cur)));
+    presets.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.jump === cur)));
+    const l = cur - 1, A = D.attn[l];
+    let h = '<thead><tr><th>head</th>' + D.tokens.map(t => `<th class="tk">${tokHTML(t)}</th>`).join('') + '<th>zeroed →</th></tr></thead><tbody>';
+    for (let k = 0; k < 12; k++) {
+      h += `<tr><th>${k + 1}</th>` + A[k].map(v => `<td style="background: rgba(30,86,73,${(0.06 + 0.86 * v).toFixed(3)}); color: ${v > 0.5 ? 'var(--paper)' : 'var(--ink)'}">${Math.round(v * 100)}</td>`).join('');
+      const off = I.head_ablate[l][k];
+      h += `<td class="off" style="color:${off < 0.5 ? 'var(--madder)' : 'var(--graphite)'}">${pctf(off)}</td></tr>`;
+    }
+    document.getElementById('attn').innerHTML = h + '</tbody>';
+    bars(document.getElementById('lens'), D.layers[cur].top.map(([w, p]) => [tokHTML(w), p]));
+    bars(document.getElementById('patch'), D.tokens.map((t, p) => [tokHTML(p === 3 ? ' curled' : t), Math.max(0, I.resid_grid[cur][p]), pctf(Math.max(0, I.resid_grid[cur][p]))]), 'blue');
+    const s = saeAt[cur], fe = document.getElementById('feats');
+    const items = s ? (s.positions['6'] || []).filter(f => f.label).slice(0, 4) : [];
+    fe.innerHTML = items.length
+      ? '<ol class="feats">' + items.map(f => `<li>“${esc(f.label.trim())}” <span class="act">#${f.idx} · ${f.act}</span></li>`).join('') + '</ol>'
+      : `<p class="empty">No labeled features recorded for block ${cur}.</p>`;
+  }
+  render();
+})();
+</script>

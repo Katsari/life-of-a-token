@@ -1,0 +1,291 @@
+{
+  "p1": [
+    {
+      "id": "intro",
+      "box": [
+        36,
+        36,
+        1128,
+        184
+      ],
+      "title": "The prompt",
+      "body": [
+        "We feed GPT-2 small (124 million parameters) seven tokens and watch it predict the next one.",
+        "Every stripe, thread, bead, and probability on this poster comes directly from that single forward pass."
+      ],
+      "img": "crops/p1-intro.webp",
+      "iw": 960,
+      "ih": 221
+    },
+    {
+      "id": "tokens",
+      "box": [
+        36,
+        224,
+        646,
+        174
+      ],
+      "title": "Split into tokens",
+      "body": [
+        "GPT-2 reads pieces from a fixed vocabulary of 50,257 tokens. Because hedgehog is not in the list as one entry, it splits into ␣hedge and [[hog]].",
+        "We follow the final token, ␣a (ID 257), because its stream produces the prediction for the next word."
+      ],
+      "img": "crops/p1-tokens.webp",
+      "iw": 960,
+      "ih": 259
+    },
+    {
+      "id": "lookup",
+      "box": [
+        688,
+        224,
+        484,
+        174
+      ],
+      "title": "Embedding lookup",
+      "body": [
+        "Token 257 pulls row 257 from the token table (768 numbers) and adds row 6 from the position table so the model knows its index.",
+        "The two strips show the actual values: ochre is positive and blue is negative."
+      ],
+      "img": "crops/p1-lookup.webp",
+      "iw": 960,
+      "ih": 345
+    },
+    {
+      "id": "threads",
+      "box": [
+        156,
+        412,
+        430,
+        770
+      ],
+      "title": "Attention heads",
+      "body": [
+        "Attention is the only step where one token reads from earlier tokens. Each of the 12 blocks runs 12 heads in parallel.",
+        "Each thread connects a head to the single token it attends to most, with thickness proportional to weight. Pine threads read content words, and grey threads point to The.",
+        "Block 4, head 10 puts 74% of its weight on ␣curled. Block 5, head 12 acts as a previous-token head: from [[hog]] it reads ␣hedge (99.996%), and from ␣a it reads ␣into (100%)."
+      ],
+      "img": "crops/p1-threads.webp",
+      "iw": 960,
+      "ih": 674
+    },
+    {
+      "id": "sink",
+      "box": [
+        20,
+        412,
+        134,
+        770
+      ],
+      "title": "The attention sink",
+      "body": [
+        "89 of the 144 heads put more than half of their weight on the first token, The. After block 6, its vector length hits 2,990 while the other tokens stay between 71 and 92.",
+        "Attention weights must sum to 100%, so heads with nothing useful to read park their weight on the first token. This pattern is called an attention sink."
+      ],
+      "img": "crops/p1-sink.webp",
+      "iw": 900,
+      "ih": 900
+    },
+    {
+      "id": "stream",
+      "box": [
+        588,
+        400,
+        108,
+        782
+      ],
+      "title": "Residual stream and MLP",
+      "body": [
+        "Each token travels down a 768-number residual stream. Every block reads the stream and adds its update rather than overwriting it, so the vector grows from length 4.8 to 424 (shown on a log scale).",
+        "After attention, an MLP expands the 768 numbers to 3,072 neurons through GELU and projects them back. Amber beads show how many neurons fire for ␣a, ranging from 290 in block 1 to 828 in block 2."
+      ],
+      "img": "crops/p1-stream.webp",
+      "iw": 900,
+      "ih": 900
+    },
+    {
+      "id": "lens",
+      "box": [
+        698,
+        418,
+        214,
+        770
+      ],
+      "title": "Logit lens",
+      "body": [
+        "Applying the final LayerNorm and output table after any intermediate block gives an early readout called the logit lens.",
+        "Before block 1, the stream is not yet aligned with output coordinates, so it reads out nonsense (mathemat). Blocks 1 to 4 favor generic continuations after a (few, lot), blocks 5 to 9 shift to small and tiny, and ␣ball takes first place after block 10 at 24.6% before peaking at 70.4% after block 11."
+      ],
+      "img": "crops/p1-lens.webp",
+      "iw": 690,
+      "ih": 990
+    },
+    {
+      "id": "output",
+      "box": [
+        36,
+        1178,
+        404,
+        218
+      ],
+      "title": "Final readout",
+      "body": [
+        "After block 12, the stream passes through one final LayerNorm. GPT-2 then reuses the input token table in reverse to score all 50,257 candidate tokens, and softmax converts those scores into probabilities."
+      ],
+      "img": "crops/p1-output.webp",
+      "iw": 960,
+      "ih": 518
+    },
+    {
+      "id": "delta",
+      "box": [
+        30,
+        1255,
+        1138,
+        336
+      ],
+      "title": "Probability split",
+      "body": [
+        "The output is a full distribution, with each channel drawn proportional to its share: ␣ball gets 64.2%, ␣fetal 2.2%, ␣small 1.3%, and ␣tight 0.94%. The remaining 50,245 tokens share 26.6%.",
+        "The model stops at probabilities. External decoding code chooses the next token by sampling or taking the top entry."
+      ],
+      "img": "crops/p1-delta.webp",
+      "iw": 960,
+      "ih": 359
+    },
+    {
+      "id": "ball",
+      "box": [
+        274,
+        1502,
+        444,
+        198
+      ],
+      "title": "␣ball (64.2%)",
+      "body": [
+        "The top prediction after block 12. The hedgehog curls into a ball."
+      ],
+      "img": "crops/p1-ball.webp",
+      "iw": 960,
+      "ih": 428
+    },
+    {
+      "id": "legend",
+      "box": [
+        736,
+        1588,
+        436,
+        116
+      ],
+      "title": "Poster key",
+      "body": [
+        "Pine threads read content words; grey threads read The. The color strip encodes the 768 residual values (blue negative, ochre positive), and amber beads mark active MLP neurons."
+      ],
+      "img": "crops/p1-legend.webp",
+      "iw": 960,
+      "ih": 255
+    }
+  ],
+  "p2": [
+    {
+      "id": "prompts",
+      "box": [
+        44,
+        218,
+        1112,
+        184
+      ],
+      "title": "Minimal pair",
+      "body": [
+        "Replacing curled with walked drops ␣ball from 64.2% to 0.47%. That gap lets us trace where the model carries the verb across the sentence."
+      ],
+      "img": "crops/p2-prompts.webp",
+      "iw": 960,
+      "ih": 315
+    },
+    {
+      "id": "patch",
+      "box": [
+        44,
+        438,
+        1116,
+        620
+      ],
+      "title": "Activation patching",
+      "body": [
+        "We run the walked sentence, copy one token's stream from the curled run at one block, and measure how much of ␣ball returns. Circle area matches recovery.",
+        "Through block 2, patching ␣curled restores 90% to 100%. By block 4, no single token recovers more than 9%. From block 6 onward, the signal gathers in ␣a, rising from 6% to 85% after block 10."
+      ],
+      "img": "crops/p2-patch.webp",
+      "iw": 960,
+      "ih": 945
+    },
+    {
+      "id": "copyhead",
+      "box": [
+        44,
+        1106,
+        334,
+        412
+      ],
+      "title": "Single-head patching",
+      "body": [
+        "Patching one attention head at a time into the ␣a stream never recovers more than 0.5% of ␣ball. Multiple heads share the transfer. Dots are scaled up 30x so they remain visible."
+      ],
+      "img": "crops/p2-copyhead.webp",
+      "iw": 960,
+      "ih": 1184
+    },
+    {
+      "id": "offhead",
+      "box": [
+        378,
+        1106,
+        326,
+        412
+      ],
+      "title": "Zero-ablating one head",
+      "body": [
+        "Each head's output is set to zero in the curled run, one at a time. Circle area shows how much ␣ball drops.",
+        "Zero-ablation pushes activations off distribution, so large drops in early layers can reflect disrupted downstream geometry rather than a single dedicated circuit."
+      ],
+      "img": "crops/p2-offhead.webp",
+      "iw": 960,
+      "ih": 1213
+    },
+    {
+      "id": "callouts",
+      "box": [
+        704,
+        1134,
+        452,
+        282
+      ],
+      "title": "Attention is not importance",
+      "body": [
+        "Zeroing block 1, head 11 drops ␣ball from 64.2% to 0.7%, even though the same ablation on Once upon a still leaves ␣time on top.",
+        "By contrast, block 4, head 10 puts 74% of its attention on ␣curled, yet zeroing it only lowers ␣ball to 55%. High attention weight does not prove causal weight."
+      ],
+      "img": "crops/p2-callouts.webp",
+      "iw": 960,
+      "ih": 599
+    },
+    {
+      "id": "features",
+      "box": [
+        44,
+        1580,
+        1116,
+        344
+      ],
+      "title": "Sparse autoencoder features",
+      "body": [
+        "A sparse autoencoder maps the 768-number stream into a handful of active directions out of 24,576 learned features (Joseph Bloom's GPT-2 SAEs, labeled automatically on Neuronpedia).",
+        "Treat the text labels as rough hints. Late features mention recipes, likely because cooking texts often contain phrases like roll into a ball."
+      ],
+      "img": "crops/p2-features.webp",
+      "iw": 960,
+      "ih": 590
+    }
+  ]
+}

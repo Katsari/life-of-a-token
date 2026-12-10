@@ -1,0 +1,272 @@
+<style>
+.suite { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: 36px; align-items: start; margin-top: 22px; }
+@media (max-width: 980px) { .suite { grid-template-columns: minmax(0, 1fr); } }
+.suite .prose { max-width: 42em; }
+.suite .prose p { margin: 0 0 12px; }
+.sline { margin-top: 20px; max-width: 42rem; }
+.sline h3, .sgrid-block h3, .spanel h3 { font-weight: 700; margin: 0 0 4px; }
+.sline h3, .sgrid-block h3 { font-size: 1.1rem; font-weight: 600; }
+.sline .sub, .sgrid-block .sub { font-family: var(--mono); font-size: 0.74rem; color: var(--sepia); margin: 0 0 10px; line-height: 1.45; }
+.sline svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sline text, .spanel svg text { font-family: var(--mono); font-size: 11px; fill: var(--sepia); }
+.sline .lab { font-family: var(--hand); font-size: 17px; font-weight: 700; fill: var(--ink); }
+.slegend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--mono); font-size: 0.74rem; color: var(--graphite); margin-bottom: 8px; }
+.slegend span::before { content: ""; display: inline-block; width: 18px; height: 0; border-top: 2.2px solid var(--c); vertical-align: 3px; margin-right: 6px; }
+.slegend span.dash::before { border-top-style: dashed; }
+.sgrid-block { margin-top: 32px; max-width: 42rem; }
+.sfilters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 12px 0 14px; font-family: var(--mono); font-size: 0.78rem; color: var(--graphite); }
+.sfilters label { display: inline-flex; gap: 8px; align-items: center; }
+.sfilters select { font-family: var(--mono); font-size: 0.78rem; padding: 6px 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 4px; }
+.sfilters .n { color: var(--sepia); }
+.spair { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--madder); border-radius: 6px; background: var(--paper-panel); font-size: 0.95rem; }
+.spair[hidden] { display: none; }
+.sbtn { font-family: var(--mono); font-size: 0.76rem; padding: 6px 10px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 4px; cursor: pointer; }
+.sbtn:hover { border-color: var(--madder); }
+.sbtn:focus-visible, .sgrid button:focus-visible, .slist button:focus-visible, .sfilters select:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.sgrid-wrap { overflow-x: auto; }
+.sgrid { display: grid; grid-template-columns: 7.5rem repeat(4, minmax(4.6rem, 1fr)); gap: 3px; min-width: 26rem; max-width: 40rem; }
+.sgrid .ch { font-family: var(--mono); font-size: 0.76rem; color: var(--graphite); text-align: center; padding: 0 2px 6px; align-self: end; line-height: 1.25; }
+.sgrid .ch b { display: block; font-family: var(--hand); font-size: 1.25rem; color: var(--ink); font-weight: 700; }
+.sgrid .rh { font-family: var(--mono); font-size: 0.74rem; color: var(--sepia); align-self: center; text-align: right; padding-right: 8px; white-space: nowrap; }
+.sgrid button { position: relative; height: 2.35rem; border: 0; border-radius: 3px; cursor: pointer; font-family: var(--mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; padding: 0; }
+.sgrid button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); z-index: 1; }
+.skey { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 10px 0 0; font-family: var(--mono); font-size: 0.72rem; color: var(--sepia); }
+.skey .ramp { display: inline-block; width: 120px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 6px; background: linear-gradient(90deg, #f2f1ec, #1e5649); border: 1px solid var(--rule); }
+.spanel { position: sticky; top: 68px; max-height: calc(100vh - 88px); overflow: auto; background: var(--paper-panel); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px 20px; }
+@media (max-width: 980px) { .spanel { position: static; max-height: none; } }
+.spanel .num { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sepia); }
+.spanel h3 { font-size: 1.3rem; line-height: 1.2; margin: 6px 0 10px; text-wrap: balance; }
+.spanel p { margin: 0 0 10px; font-size: 0.98rem; }
+.spanel .stats { font-family: var(--mono); font-size: 0.78rem; color: var(--graphite); display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 12px; }
+.spanel svg { display: block; width: 100%; height: auto; overflow: visible; margin: 4px 0 6px; }
+.spanel .dkey { font-family: var(--mono); font-size: 0.72rem; color: var(--graphite); display: flex; gap: 14px; margin-bottom: 12px; }
+.spanel .dkey span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+.slisthead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 14px 0 6px; padding-top: 12px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 0.74rem; color: var(--sepia); }
+.slisthead .sbtn { white-space: nowrap; }
+.slist { max-height: 290px; overflow: auto; display: grid; gap: 1px; }
+.slist button { display: grid; grid-template-columns: minmax(0, 1fr) 70px 3.2rem; gap: 8px; align-items: center; text-align: left; border: 0; background: none; padding: 4px; border-radius: 3px; cursor: pointer; font-family: var(--display); font-size: 0.92rem; color: var(--ink); }
+.slist button:hover { background: var(--paper-deep); }
+.slist .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slist .who em { color: var(--sepia); }
+.slist .bar { height: 7px; background: var(--paper-deep); border-radius: 2px; overflow: hidden; }
+.slist .bar i { display: block; height: 100%; background: var(--madder); }
+.slist .v { font-family: var(--mono); font-size: 0.78rem; text-align: right; font-variant-numeric: tabular-nums; }
+.slist .hog .who { font-weight: 600; }
+.stip { position: fixed; z-index: 40; pointer-events: none; max-width: 280px; background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 0.74rem; line-height: 1.4; padding: 7px 9px; border-radius: 4px; }
+.stip[hidden] { display: none; }
+.method-notes { margin-top: 18px; max-width: 42rem; border-top: 1px solid var(--rule); padding-top: 10px; }
+.method-notes summary { font-family: var(--mono); font-size: 0.76rem; color: var(--sepia); cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.method-notes summary::before { content: "+"; font-weight: 600; color: var(--madder); }
+.method-notes[open] summary::before { content: "-"; }
+.method-notes p { font-family: var(--mono); font-size: 0.74rem; color: var(--graphite); margin: 8px 0 0; line-height: 1.55; }
+</style>
+
+<h2 id="suite">Does this route hold across 292 sentences?</h2>
+<p class="hint">The same patching test across 32 subjects and 10 replacement verbs, plus a joint test for blocks 4 to 7.</p>
+<section class="suite" aria-label="Minimal-pair suite">
+  <div>
+    <div class="prose">
+      <p>The route generalizes across 292 sentence pairs (32 subjects from “The cat” to “My little sister”, paired with 10 verbs such as “walked” or “sat”). Through block 2, patching the verb stream restores 88% of <span class="tok"><i class="sp"></i>ball</span> on average. From block 8 onward, the <span class="tok"><i class="sp"></i>a</span> stream carries the answer, rising from 37% after block 8 to 86% after block 10.</p>
+      <p>Between blocks 4 and 7, no single token recovers more than about 20%. Patching <span class="tok"><i class="sp"></i>up</span>, <span class="tok"><i class="sp"></i>into</span>, and <span class="tok"><i class="sp"></i>a</span> together resolves that gap, restoring 42% after block 4 and 70% after block 7. The verb signal fans out across those three streams in the middle layers before converging on <span class="tok"><i class="sp"></i>a</span>.</p>
+    </div>
+
+    <div class="sline">
+      <h3>Where “curled” lives, block by block</h3>
+      <p class="sub">Average share of ␣ball recovered. Shaded bands span the middle 80% of pairs.</p>
+      <div class="slegend" aria-hidden="true">
+        <span style="--c:#2b4c7e">verb stream</span>
+        <span style="--c:#1e5649">␣a stream</span>
+        <span class="dash" style="--c:#525c57">␣into stream</span>
+        <span style="--c:#c47a2c">␣up + ␣into + ␣a together</span>
+      </div>
+      <svg id="s-line" viewBox="0 0 640 256" role="img" aria-label="Line chart showing verb stream recovery falling by block 4, combined up plus into plus a recovery holding 42% to 70% in blocks 4 to 7, and a stream recovery rising to 86% by block 10"></svg>
+    </div>
+
+    <div class="sgrid-block">
+      <h3>Single-stream recovery grid</h3>
+      <p class="sub">Click any cell to inspect all pairs behind that average in the side panel.</p>
+      <div class="spair" id="s-pair" hidden></div>
+      <div class="sgrid-wrap"><div class="sgrid" id="s-grid" role="grid" aria-label="Share of ball recovered, by stream and block"></div></div>
+      <div class="skey" aria-hidden="true">
+        <span>0%<i class="ramp"></i>100% of <span class="tok"><i class="sp"></i>ball</span> recovered</span>
+      </div>
+
+      <div class="sfilters" role="group" aria-label="Filter sentence pairs">
+        <label>Subject <select id="s-subj"></select></label>
+        <label>Verb <select id="s-verb"></select></label>
+        <span class="n" id="s-n"></span>
+      </div>
+    </div>
+
+    <details class="method-notes">
+      <summary>Method notes</summary>
+      <p>A pair is kept when GPT-2 assigns &gt;20% to ␣ball after “curled” and &lt;5% after the replacement verb. Tokens before the verb are identical in both runs, so patching them changes nothing (0% by construction). Recovery is measured in normalized probability space, not logit difference; because softmax is nonlinear, part of the super-additive jump from single streams to combined streams comes from softmax compression as well as multi-stream splitting. Values can slightly exceed 100% when a patched run beats the clean run. Patching all four streams (verb + up + into + a) together recovers 100% at every block, confirming no signal leaks outside these positions.</p>
+    </details>
+  </div>
+  <aside class="spanel" id="s-panel" aria-live="polite"></aside>
+</section>
+<div class="stip" id="s-tip" hidden></div>
+
+<script>
+(() => {
+  // P: [subject, verb, P(ball) clean, P(ball) corrupt, 13 depths x 4 streams in permille, 13 depths for up+into+a in permille]
+  const P = __SUITE__;
+  const COLS = [['curled', 'verb'], ['up', ''], ['into', ''], ['a', '']];
+  const SHOW = ['verb stream', '␣up stream', '␣into stream', '␣a stream'];
+  const ROWS = ['embeddings'].concat(Array.from({ length: 12 }, (_, i) => 'after block ' + (i + 1)));
+  const val = (p, d, c) => p[4][d * 4 + c] / 1000;
+  const jointVal = (p, d) => p[5][d] / 1000;
+  const isHog = p => /hedgehog/.test(p[0]);
+  const pct = v => Math.round(v * 100) + '%';
+  const q = (s, f) => { const i = (s.length - 1) * f, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+  const statsFrom = (v) => {
+    const s = v.slice().sort((a, b) => a - b), m = v.reduce((a, b) => a + b, 0) / v.length;
+    return { v, m, p10: q(s, 0.1), p90: q(s, 0.9), sd: Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length), n: v.length };
+  };
+  const stats = (ps, d, c) => statsFrom(ps.map(p => val(p, d, c)));
+  const jointStats = (ps, d) => statsFrom(ps.map(p => jointVal(p, d)));
+
+  const A = [242, 241, 236], B = [30, 86, 73];
+  const ramp = v => { const t = Math.max(0, Math.min(1, v)); return `rgb(${A.map((a, i) => Math.round(a + (B[i] - a) * t)).join(',')})`; };
+
+  const $ = id => document.getElementById(id);
+  const grid = $('s-grid'), panel = $('s-panel'), tip = $('s-tip'), pairBox = $('s-pair');
+  const st = { subj: '', verb: '', pair: null, cell: [3, 0], sortHigh: false };
+  const subjects = [...new Set(P.map(p => p[0]))].sort(), verbs = [...new Set(P.map(p => p[1]))].sort();
+  $('s-subj').innerHTML = `<option value="">all ${subjects.length} subjects</option>` + subjects.map(s => `<option>${s}</option>`).join('');
+  $('s-verb').innerHTML = `<option value="">all ${verbs.length} verbs</option>` + verbs.map(v => `<option>${v}</option>`).join('');
+  $('s-subj').onchange = e => { st.subj = e.target.value; st.pair = null; draw(); };
+  $('s-verb').onchange = e => { st.verb = e.target.value; st.pair = null; draw(); };
+  const subset = () => st.pair !== null ? [P[st.pair]] : P.filter(p => (!st.subj || p[0] === st.subj) && (!st.verb || p[1] === st.verb));
+
+  const tipAt = (e, html) => {
+    tip.innerHTML = html; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  };
+  const hideTip = () => { tip.hidden = true; };
+  const sentence = (p, verb) => `${p[0]} <b>${verb}</b> up into a`;
+
+  function drawGrid(ps) {
+    let h = '<div></div>' + COLS.map(([t, s]) => `<div class="ch" role="columnheader"><b>␣${t}</b>${s}</div>`).join('');
+    ROWS.forEach((r, d) => {
+      h += `<div class="rh" role="rowheader">${r}</div>`;
+      COLS.forEach((_, c) => {
+        const S = stats(ps, d, c), ink = S.m > 0.5 ? 'var(--paper)' : 'var(--ink)', on = st.cell[0] === d && st.cell[1] === c;
+        h += `<button type="button" role="gridcell" data-d="${d}" data-c="${c}" aria-pressed="${on}" style="background:${ramp(S.m)};color:${ink}" aria-label="${SHOW[c]}, ${r}: ${pct(S.m)} on average">${pct(S.m)}</button>`;
+      });
+    });
+    grid.innerHTML = h;
+    grid.querySelectorAll('button').forEach(b => {
+      const d = +b.dataset.d, c = +b.dataset.c;
+      b.onclick = () => { st.cell = [d, c]; draw(); };
+      b.onmousemove = e => {
+        const S = stats(ps, d, c);
+        tipAt(e, `${SHOW[c]}, ${ROWS[d]}<br>average ${pct(S.m)}` + (S.n > 1 ? `<br>middle 80%: ${pct(S.p10)} to ${pct(S.p90)}<br>${S.n} pairs` : ''));
+      };
+      b.onmouseleave = hideTip;
+    });
+  }
+
+  function drawLine(ps) {
+    const W = 640, H = 256, L = 44, R = 16, T = 14, Bm = 34;
+    const x = d => L + d * (W - L - R) / 12;
+    const y = v => T + (1 - Math.max(-0.02, Math.min(1.08, v))) * (H - T - Bm);
+    const series = [
+      { label: 'verb stream', col: '#2b4c7e', band: true, dash: false, S: Array.from({ length: 13 }, (_, d) => stats(ps, d, 0)) },
+      { label: '␣a stream', col: '#1e5649', band: true, dash: false, S: Array.from({ length: 13 }, (_, d) => stats(ps, d, 3)) },
+      { label: '␣into stream', col: '#525c57', band: false, dash: true, S: Array.from({ length: 13 }, (_, d) => stats(ps, d, 2)) },
+      { label: '␣up + ␣into + ␣a', col: '#c47a2c', band: true, dash: false, S: Array.from({ length: 13 }, (_, d) => jointStats(ps, d)) },
+    ];
+    let s = '';
+    [0, 0.25, 0.5, 0.75, 1].forEach(g => s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="#cdd1cc" stroke-width="1"${g ? ' stroke-dasharray="2 4"' : ''}/><text x="${L - 8}" y="${y(g) + 4}" text-anchor="end">${g * 100}%</text>`);
+    for (let d = 0; d <= 12; d++) s += `<text x="${x(d)}" y="${H - 14}" text-anchor="middle">${d === 0 ? 'emb' : d}</text>`;
+    s += `<text x="${(L + W - R) / 2}" y="${H}" text-anchor="middle">after block</text>`;
+    series.forEach(({ col, band, dash, S }) => {
+      if (band && S[0].n > 1) s += `<path d="M${S.map((v, d) => `${x(d)},${y(v.p90)}`).join('L')}L${S.map((v, d) => `${x(d)},${y(v.p10)}`).reverse().join('L')}Z" fill="${col}" opacity="0.12"/>`;
+      s += `<path d="M${S.map((v, d) => `${x(d)},${y(v.m)}`).join('L')}" fill="none" stroke="${col}" stroke-width="${col === '#c47a2c' ? 2.4 : 2}" stroke-linejoin="round"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+    });
+    const lab = (d, v, t, dy, anchor = 'start', col = '#1b2420') => `<text class="lab" x="${x(d) + (anchor === 'end' ? -6 : 6)}" y="${y(v) + dy}" text-anchor="${anchor}" style="fill:${col}">${t}</text>`;
+    s += lab(2, series[0].S[2].m, 'verb stream', -8, 'start', '#2b4c7e');
+    s += lab(6, series[3].S[6].m, 'up + into + a', -10, 'middle', '#b06a20');
+    s += lab(10, series[1].S[10].m, '␣a', 18, 'start', '#1e5649');
+    s += lab(4, series[2].S[4].m, '␣into', -8, 'start', '#525c57');
+    s += `<line id="s-x" y1="${T}" y2="${H - Bm}" stroke="#1b2420" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - Bm}" fill="transparent" id="s-hit"/>`;
+    const svg = $('s-line'); svg.innerHTML = s;
+    const hit = svg.querySelector('#s-hit'), xl = svg.querySelector('#s-x');
+    hit.onmousemove = e => {
+      const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+      const d = Math.max(0, Math.min(12, Math.round((px - L) / ((W - L - R) / 12))));
+      xl.setAttribute('x1', x(d)); xl.setAttribute('x2', x(d)); xl.setAttribute('opacity', 0.5);
+      tipAt(e, `${ROWS[d]}<br>` + series.map(a => `${a.label}: ${pct(a.S[d].m)}`).join('<br>'));
+    };
+    hit.onmouseleave = () => { xl.setAttribute('opacity', 0); hideTip(); };
+  }
+
+  function drawPanel(ps) {
+    const [d, c] = st.cell, S = stats(ps, d, c), where = `${SHOW[c]}, ${ROWS[d]}`;
+    if (st.pair !== null) {
+      const p = P[st.pair], v = val(p, d, c), all = P.map(o => val(o, d, c)).sort((a, b) => b - a), rank = all.indexOf(v) + 1, A = stats(P, d, c);
+      panel.innerHTML = `<div class="num">${where}</div><h3>${pct(v)} recovered</h3>
+        <p>${sentence(p, 'curled')}, with “${p[1]}” in the comparison run.</p>
+        <div class="stats"><span>all 292 pairs</span><span>average ${pct(A.m)}, middle 80% ${pct(A.p10)} to ${pct(A.p90)}</span><span>this pair</span><span>${rank === 1 ? 'highest' : 'rank ' + rank + ' of 292'}</span></div>
+        <p>Click another cell in the grid to track this pair there.</p>`;
+      return;
+    }
+    const W = 400, H = 120, L = 6, R = 10, x = v => L + Math.max(0, Math.min(1.1, v)) / 1.1 * (W - L - R);
+    let dots = '', ticks = '';
+    [0, 0.25, 0.5, 0.75, 1].forEach(g => ticks += `<line x1="${x(g)}" x2="${x(g)}" y1="8" y2="${H - 22}" stroke="#cdd1cc" stroke-dasharray="${g ? '2 4' : ''}"/><text x="${x(g)}" y="${H - 6}" text-anchor="middle">${g * 100}%</text>`);
+    const idx = ps.map(p => P.indexOf(p));
+    const order = idx.map((i, k) => [i, k]).sort((a, b) => isHog(P[a[0]]) - isHog(P[b[0]]));
+    order.forEach(([i, k]) => {
+      const p = P[i], hog = isHog(p), jy = 14 + ((i * 7919) % 97) / 97 * (H - 44);
+      dots += `<circle data-i="${i}" cx="${x(S.v[k])}" cy="${jy}" r="${hog ? 5 : 4}" fill="${hog ? '#c47a2c' : '#525c57'}" fill-opacity="${hog ? 0.95 : 0.4}" stroke="${hog ? '#f7f6f2' : 'none'}" stroke-width="1.5" style="cursor:pointer"/>`;
+    });
+    const mean = `<line x1="${x(S.m)}" x2="${x(S.m)}" y1="4" y2="${H - 22}" stroke="#1b2420" stroke-width="2"/>`;
+    const lo = S.v.indexOf(Math.min(...S.v)), hi = S.v.indexOf(Math.max(...S.v));
+    const hogs = ps.filter(isHog), hogM = hogs.length ? hogs.reduce((a, p) => a + val(p, d, c), 0) / hogs.length : null;
+    const rows = idx.map((i, k) => [i, S.v[k]]).sort((a, b) => st.sortHigh ? b[1] - a[1] : a[1] - b[1]);
+    panel.innerHTML = `<div class="num">${where}</div><h3>${pct(S.m)} recovered on average</h3>
+      <div class="stats">
+        <span>pairs</span><span>${S.n}</span>
+        ${S.n > 1 ? `<span>middle 80%</span><span>${pct(S.p10)} to ${pct(S.p90)} (sd ${S.sd.toFixed(2)})</span>
+        <span>lowest</span><span>${P[idx[lo]][0]} / ${P[idx[lo]][1]}: ${pct(S.v[lo])}</span>
+        <span>highest</span><span>${P[idx[hi]][0]} / ${P[idx[hi]][1]}: ${pct(S.v[hi])}</span>` : ''}
+        ${hogM !== null && hogs.length < S.n ? `<span>hedgehog pairs</span><span>${pct(hogM)} average (${hogs.length})</span>` : ''}
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="One dot per pair, placed by recovery share">${ticks}${mean}${dots}</svg>
+      <div class="dkey"><span style="--c:#525c57">one pair</span><span style="--c:#c47a2c">hedgehog subject</span><span style="--c:#1b2420">average</span></div>
+      <div class="slisthead"><span>all pairs (click one to isolate)</span><button class="sbtn" type="button" id="s-sort">${st.sortHigh ? 'highest first' : 'lowest first'}</button></div>
+      <div class="slist">${rows.map(([i, v]) => {
+        const p = P[i];
+        return `<button type="button" data-i="${i}" class="${isHog(p) ? 'hog' : ''}"><span class="who">${p[0]} <em>/ ${p[1]}</em></span><span class="bar"><i style="width:${Math.min(100, Math.max(0, v * 100))}%"></i></span><span class="v">${pct(v)}</span></button>`;
+      }).join('')}</div>`;
+    panel.querySelector('#s-sort').onclick = () => { st.sortHigh = !st.sortHigh; drawPanel(subset()); };
+    panel.querySelectorAll('[data-i]').forEach(el => {
+      const i = +el.dataset.i, p = P[i];
+      el.onclick = () => { st.pair = i; hideTip(); draw(); };
+      if (el.tagName === 'circle') {
+        el.onmousemove = e => tipAt(e, `${sentence(p, 'curled')}<br>comparison: “${p[1]}”<br>${pct(val(p, d, c))} recovered`);
+        el.onmouseleave = hideTip;
+      }
+    });
+  }
+
+  function draw() {
+    const ps = subset();
+    if (!ps.length) { $('s-n').textContent = 'no pair matches that filter'; return; }
+    $('s-n').textContent = st.pair !== null ? '1 pair' : `${ps.length} pair${ps.length === 1 ? '' : 's'}`;
+    if (st.pair !== null) {
+      const p = P[st.pair];
+      pairBox.hidden = false;
+      pairBox.innerHTML = `<span><b>${p[0]} curled</b> vs <b>${p[1]}</b> up into a. ␣ball: ${(p[2] * 100).toFixed(1)}% vs ${(p[3] * 100).toFixed(1)}%.</span><button class="sbtn" type="button">back to averages</button>`;
+      pairBox.querySelector('button').onclick = () => { st.pair = null; draw(); };
+    } else pairBox.hidden = true;
+    drawGrid(ps); drawLine(ps); drawPanel(ps);
+  }
+  draw();
+})();
+</script>
