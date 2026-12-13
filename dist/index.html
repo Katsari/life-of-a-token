@@ -99,6 +99,7 @@ h2 { font-weight: 700; font-size: clamp(1.65rem, 3.2vw, 2.3rem); margin: var(--s
 .parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2); padding-top: 14px; border-top: 1px solid var(--rule); }
 .parts button { font-family: var(--mono); font-size: 0.74rem; padding: 6px 9px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 4px; cursor: pointer; }
 .parts button[aria-pressed="true"] { background: var(--madder); border-color: var(--madder); color: var(--paper); }
+.parts button[aria-pressed="true"] .tok { background: rgba(242, 241, 236, 0.18); color: var(--paper); }
 .parts button:focus-visible, .close:focus-visible, .stage-btn:focus-visible, a:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
 .close { display: none; }
 .tok { font-family: var(--mono); font-size: 0.9em; background: var(--paper-deep); padding: 0 0.3em; border-radius: 3px; white-space: nowrap; }
@@ -1520,7 +1521,7 @@ table.attn td.off { width: 3.8rem; background: none; border-left: 1px solid var(
 
 <script>
 (() => {
-  const REG = {"p1":[{"id":"intro","box":[36,36,1128,184],"title":"The prompt","body":["We feed GPT-2 small (124 million parameters) seven tokens and watch it predict the next one.","Every stripe, thread, bead, and probability on this poster comes directly from that single forward pass."],"img":"crops/p1-intro.webp","iw":960,"ih":221},{"id":"tokens","box":[36,224,646,174],"title":"Split into tokens","body":["GPT-2 reads pieces from a fixed vocabulary of 50,257 tokens. Because hedgehog is not in the list as one entry, it splits into \u2423hedge and [[hog]].","We follow the final token, \u2423a (ID 257), because its stream produces the prediction for the next word."],"img":"crops/p1-tokens.webp","iw":960,"ih":259},{"id":"lookup","box":[688,224,484,174],"title":"Embedding lookup","body":["Token 257 pulls row 257 from the token table (768 numbers) and adds row 6 from the position table so the model knows its index.","The two strips show the actual values: ochre is positive and blue is negative."],"img":"crops/p1-lookup.webp","iw":960,"ih":345},{"id":"threads","box":[156,412,430,770],"title":"Attention heads","body":["Attention is the only step where one token reads from earlier tokens. Each of the 12 blocks runs 12 heads in parallel.","Each thread connects a head to the single token it attends to most, with thickness proportional to weight. Pine threads read content words, and grey threads point to The.","Block 4, head 10 puts 74% of its weight on \u2423curled. Block 5, head 12 acts as a previous-token head: from [[hog]] it reads \u2423hedge (99.996%), and from \u2423a it reads \u2423into (100%)."],"img":"crops/p1-threads.webp","iw":960,"ih":674},{"id":"sink","box":[20,412,134,770],"title":"The attention sink","body":["89 of the 144 heads put more than half of their weight on the first token, The. After block 6, its vector length hits 2,990 while the other tokens stay between 71 and 92.","Attention weights must sum to 100%, so heads with nothing useful to read park their weight on the first token. This pattern is called an attention sink."],"img":"crops/p1-sink.webp","iw":900,"ih":900},{"id":"stream","box":[588,400,108,782],"title":"Residual stream and MLP","body":["Each token travels down a 768-number residual stream. Every block reads the stream and adds its update rather than overwriting it, so the vector grows from length 4.8 to 424 (shown on a log scale).","After attention, an MLP expands the 768 numbers to 3,072 neurons through GELU and projects them back. Amber beads show how many neurons fire for \u2423a, ranging from 290 in block 1 to 828 in block 2."],"img":"crops/p1-stream.webp","iw":900,"ih":900},{"id":"lens","box":[698,418,214,770],"title":"Logit lens","body":["Applying the final LayerNorm and output table after any intermediate block gives an early readout called the logit lens.","Before block 1, the stream is not yet aligned with output coordinates, so it reads out nonsense (mathemat). Blocks 1 to 4 favor generic continuations after a (few, lot), blocks 5 to 9 shift to small and tiny, and \u2423ball takes first place after block 10 at 24.6% before peaking at 70.4% after block 11."],"img":"crops/p1-lens.webp","iw":690,"ih":990},{"id":"output","box":[36,1178,404,218],"title":"Final readout","body":["After block 12, the stream passes through one final LayerNorm. GPT-2 then reuses the input token table in reverse to score all 50,257 candidate tokens, and softmax converts those scores into probabilities."],"img":"crops/p1-output.webp","iw":960,"ih":518},{"id":"delta","box":[30,1255,1138,336],"title":"Probability split","body":["The output is a full distribution, with each channel drawn proportional to its share: \u2423ball gets 64.2%, \u2423fetal 2.2%, \u2423small 1.3%, and \u2423tight 0.94%. The remaining 50,245 tokens share 26.6%.","The model stops at probabilities. External decoding code chooses the next token by sampling or taking the top entry."],"img":"crops/p1-delta.webp","iw":960,"ih":359},{"id":"ball","box":[274,1502,444,198],"title":"\u2423ball (64.2%)","body":["The top prediction after block 12. The hedgehog curls into a ball."],"img":"crops/p1-ball.webp","iw":960,"ih":428},{"id":"legend","box":[736,1588,436,116],"title":"Poster key","body":["Pine threads read content words; grey threads read The. The color strip encodes the 768 residual values (blue negative, ochre positive), and amber beads mark active MLP neurons."],"img":"crops/p1-legend.webp","iw":960,"ih":255}],"p2":[{"id":"prompts","box":[44,218,1112,184],"title":"Minimal pair","body":["Replacing curled with walked drops \u2423ball from 64.2% to 0.47%. That gap lets us trace where the model carries the verb across the sentence."],"img":"crops/p2-prompts.webp","iw":960,"ih":315},{"id":"patch","box":[44,438,1116,620],"title":"Activation patching","body":["We run the walked sentence, copy one token's stream from the curled run at one block, and measure how much of \u2423ball returns. Circle area matches recovery.","Through block 2, patching \u2423curled restores 90% to 100%. By block 4, no single token recovers more than 9%. From block 6 onward, the signal gathers in \u2423a, rising from 6% to 85% after block 10."],"img":"crops/p2-patch.webp","iw":960,"ih":945},{"id":"copyhead","box":[44,1106,334,412],"title":"Single-head patching","body":["Patching one attention head at a time into the \u2423a stream never recovers more than 0.5% of \u2423ball. Multiple heads share the transfer. Dots are scaled up 30x so they remain visible."],"img":"crops/p2-copyhead.webp","iw":960,"ih":1184},{"id":"offhead","box":[378,1106,326,412],"title":"Zero-ablating one head","body":["Each head's output is set to zero in the curled run, one at a time. Circle area shows how much \u2423ball drops.","Zero-ablation pushes activations off distribution, so large drops in early layers can reflect disrupted downstream geometry rather than a single dedicated circuit."],"img":"crops/p2-offhead.webp","iw":960,"ih":1213},{"id":"callouts","box":[704,1134,452,282],"title":"Attention is not importance","body":["Zeroing block 1, head 11 drops \u2423ball from 64.2% to 0.7%, even though the same ablation on Once upon a still leaves \u2423time on top.","By contrast, block 4, head 10 puts 74% of its attention on \u2423curled, yet zeroing it only lowers \u2423ball to 55%. High attention weight does not prove causal weight."],"img":"crops/p2-callouts.webp","iw":960,"ih":599},{"id":"features","box":[44,1580,1116,344],"title":"Sparse autoencoder features","body":["A sparse autoencoder maps the 768-number stream into a handful of active directions out of 24,576 learned features (Joseph Bloom's GPT-2 SAEs, labeled automatically on Neuronpedia).","Treat the text labels as rough hints. Late features mention recipes, likely because cooking texts often contain phrases like roll into a ball."],"img":"crops/p2-features.webp","iw":960,"ih":590}]};
+  const REG = {"p1":[{"id":"intro","box":[36,36,1128,184],"title":"The prompt","body":["We feed GPT-2 small (124M parameters) seven tokens and watch it predict the next one.","Every stripe, thread, dot, and probability on this poster comes directly from that single forward pass."],"img":"crops/p1-intro.webp","iw":960,"ih":157},{"id":"tokens","box":[36,224,646,174],"title":"Split into tokens","body":["GPT-2 maps input text to a fixed vocabulary of 50,257 subword tokens. Because hedgehog is not a single entry, the tokenizer splits it into \u2423hedge and [[hog]].","We follow the final token, \u2423a (ID 257), because its stream produces the prediction for the next token."],"img":"crops/p1-tokens.webp","iw":960,"ih":259},{"id":"lookup","box":[688,224,484,174],"title":"Embedding lookup","body":["Token 257 pulls row 257 from the token table (768 numbers) and adds row 6 from the position table so the model knows its index.","The two strips show the actual values: yellow is positive and blue is negative."],"img":"crops/p1-lookup.webp","iw":960,"ih":345},{"id":"threads","box":[156,412,430,770],"title":"Attention heads","body":["Attention is the only step where one token reads from earlier tokens. Each of the 12 blocks runs 12 heads in parallel.","Each thread connects a head to the token it attends to most, with thickness proportional to attention weight. Green threads point to content tokens, and grey threads point to [[The]].","Block 4, head 10 puts 74% of its weight on \u2423curled. Block 5, head 12 acts as a previous-token head: from [[hog]] it reads \u2423hedge (99.996%), and from \u2423a it reads \u2423into (100%)."],"img":"crops/p1-threads.webp","iw":960,"ih":674},{"id":"sink","box":[20,412,134,770],"title":"The attention sink","body":["89 of the 144 heads put more than half of their weight on the first token, [[The]]. After block 6, its vector length hits 2,990 while the other tokens stay between 71 and 92.","Attention weights must sum to 100%, so heads with nothing useful to read park their weight on the first token. This pattern is called an attention sink."],"img":"crops/p1-sink.webp","iw":900,"ih":900},{"id":"stream","box":[588,400,108,782],"title":"Residual stream and MLP","body":["Each token travels down a 768-number residual stream. Every block reads the stream and adds its update rather than overwriting it, so the vector grows from length 4.8 to 424 (shown on a log scale).","After attention, an MLP expands the 768 numbers to 3,072 neurons through GELU and projects them back. Yellow dots show how many neurons fire for \u2423a, ranging from 290 in block 1 to 828 in block 2."],"img":"crops/p1-stream.webp","iw":900,"ih":900},{"id":"lens","box":[698,418,214,770],"title":"Logit lens","body":["Applying the final LayerNorm and output table after any intermediate block gives an early readout called the logit lens.","Before block 1, the stream is not yet aligned with output coordinates, so it reads out nonsense (mathemat). Blocks 1 to 4 favor generic continuations after a (few, lot), blocks 5 to 9 shift to small and tiny, and \u2423ball takes first place after block 10 at 24.6% before peaking at 70.4% after block 11."],"img":"crops/p1-lens.webp","iw":690,"ih":990},{"id":"output","box":[30,1168,420,228],"title":"Final readout","body":["After block 12, the stream passes through one final LayerNorm. GPT-2 then reuses the input token table in reverse to score all 50,257 candidate tokens, and softmax converts those scores into probabilities."],"img":"crops/p1-output.webp","iw":960,"ih":521},{"id":"delta","box":[30,1255,1138,336],"title":"Probability split","body":["The output is a full distribution, with each channel drawn proportional to its share: \u2423ball gets 64.2%, \u2423fetal 2.2%, \u2423small 1.3%, and \u2423tight 0.94%. The remaining 50,245 tokens share 26.6%.","The model only outputs probabilities. A separate decoding step picks the next token, usually by sampling or taking the top entry."],"img":"crops/p1-delta.webp","iw":960,"ih":283},{"id":"ball","box":[208,1502,448,198],"title":"\u2423ball (64.2%)","body":["The top prediction after block 12. The hedgehog curls into a ball."],"img":"crops/p1-ball.webp","iw":960,"ih":424},{"id":"legend","box":[736,1588,436,116],"title":"Poster key","body":["Green threads show heads attending to content tokens, while grey threads point to the first token, [[The]]. The color strip displays the 768 residual-stream values (blue for negative, yellow for positive), and the yellow dots show active MLP neurons."],"img":"crops/p1-legend.webp","iw":960,"ih":255}],"p2":[{"id":"prompts","box":[44,218,1112,184],"title":"Minimal pair","body":["Replacing curled with walked drops \u2423ball from 64.2% to 0.47%. That gap lets us trace where the model carries the verb across the sentence."],"img":"crops/p2-prompts.webp","iw":960,"ih":159},{"id":"patch","box":[44,438,1116,620],"title":"Activation patching","body":["We run the walked sentence, copy one token's stream from the curled run at one block, and measure how much of \u2423ball returns. Circle area matches recovery.","Through block 2, patching \u2423curled restores 90% to 100%. By block 4, no single token recovers more than 9%. From block 6 onward, the signal gathers in \u2423a, rising from 6% to 85% after block 10."],"img":"crops/p2-patch.webp","iw":960,"ih":533},{"id":"copyhead","box":[44,1106,334,412],"title":"Single-head patching","body":["Patching one attention head at a time into the \u2423a stream never recovers more than 0.5% of \u2423ball. Multiple heads share the transfer. Dots are scaled up 30x so they remain visible."],"img":"crops/p2-copyhead.webp","iw":960,"ih":1184},{"id":"offhead","box":[378,1106,326,412],"title":"Zero-ablating one head","body":["Each head's output is set to zero in the curled run, one at a time. Circle area shows how much \u2423ball drops.","Zero-ablation pushes activations off distribution, so large drops in early layers can reflect disrupted downstream geometry rather than a single dedicated circuit."],"img":"crops/p2-offhead.webp","iw":960,"ih":1213},{"id":"callouts","box":[704,1134,452,282],"title":"Attention is not importance","body":["Zeroing block 1, head 11 drops \u2423ball from 64.2% to 0.7%, even though the same ablation on Once upon a still leaves \u2423time on top.","By contrast, block 4, head 10 puts 74% of its attention on \u2423curled, yet zeroing it only lowers \u2423ball to 55%. High attention weight does not prove causal weight."],"img":"crops/p2-callouts.webp","iw":960,"ih":599},{"id":"features","box":[44,1580,1116,344],"title":"Sparse autoencoder features","body":["A sparse autoencoder maps the 768-number stream into a handful of active directions out of 24,576 learned features (Joseph Bloom's GPT-2 SAEs, labeled automatically on Neuronpedia).","Treat the text labels as rough hints. Late features mention recipes, likely because cooking texts often contain phrases like roll into a ball."],"img":"crops/p2-features.webp","iw":960,"ih":296}]};
   const PW = 1200, NS = 'http://www.w3.org/2000/svg';
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rich = s => esc(s).replace(/␣([\w’-]+)/g, '<span class="tok"><i class="sp"></i>$1</span>').replace(/\[\[([\w-]+)\]\]/g, '<span class="tok">$1</span>');
@@ -1537,7 +1538,7 @@ table.attn td.off { width: 3.8rem; background: none; border-left: 1px solid var(
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'outline'); svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
     frame.appendChild(svg);
     let cur;
-    const intro = 'Hover or tap any part of the poster, or pick a section below. A pine outline marks the region and this panel shows a close-up.';
+    const intro = 'Hover or tap any part of the poster, or pick a section below. A green outline marks the region and this panel shows a close-up.';
     function drawArrow(animate) {
       arrow.innerHTML = '';
       if (!cur || coarse.matches) return;
@@ -1605,122 +1606,329 @@ table.attn td.off { width: 3.8rem; background: none; border-left: 1px solid var(
 })();
 </script>
 <script>
-// Scale canvas to screen width while keeping mobile memory under browser caps.
+// Scale canvas to screen width while staying within mobile canvas memory caps.
 (() => {
-  const st = document.getElementById('stage'), dpr = window.devicePixelRatio || 1;
-  const need = (st ? st.getBoundingClientRect().width : 860) * dpr / 1200;
-  const cap = (navigator.deviceMemory || 4) >= 8 ? 3 : 2;
-  window.POSTER_SCALE = Math.min(cap, Math.max(2, Math.ceil(need)));
-  const fail = () => {
-    if (!st || st.classList.contains('ready')) return;
-    const fb = st.dataset.fallback;
-    if (fb) st.innerHTML = '<img src="' + fb + '" alt="The life of a token poster" style="width:100%;height:100%;display:block">';
-    else { const l = document.getElementById('loading'); if (l) l.textContent = 'The animation could not start in this browser.'; }
+  const stage = document.getElementById('stage');
+  const dpr = window.devicePixelRatio || 1;
+  const neededScale = (stage ? stage.getBoundingClientRect().width : 860) * dpr / 1200;
+  const maxScale = (navigator.deviceMemory || 4) >= 8 ? 3 : 2;
+  window.POSTER_SCALE = Math.min(maxScale, Math.max(2, Math.ceil(neededScale)));
+
+  const showFallback = () => {
+    if (!stage || stage.classList.contains('ready')) return;
+    const fallbackSrc = stage.dataset.fallback;
+    if (fallbackSrc) {
+      stage.innerHTML = `<img src="${fallbackSrc}" alt="The life of a token poster" style="width:100%;height:100%;display:block">`;
+    } else {
+      const loading = document.getElementById('loading');
+      if (loading) loading.textContent = 'The animation could not start in this browser.';
+    }
   };
-  window.addEventListener('error', fail);
-  setTimeout(fail, 20000);
+
+  window.addEventListener('error', showFallback);
+  setTimeout(showFallback, 20000);
 })();
 
-// Reveal the off-screen poster in reading order while a marker rides the residual stream.
-window.ANIM = function (P) {
-  const { out, ink, txt, hog, W, H, S, geo } = P;
-  const full = document.createElement('canvas'); full.width = W * S; full.height = H * S;
-  const f = full.getContext('2d');
-  f.drawImage(out.canvas, 0, 0);
-  f.globalCompositeOperation = 'multiply'; f.drawImage(ink, 0, 0);
-  f.globalCompositeOperation = 'source-over'; f.drawImage(txt, 0, 0);
-  const paper = document.createElement('canvas'); paper.width = W * S; paper.height = H * S; paper.getContext('2d').drawImage(out.canvas, 0, 0);
-  ink.width = ink.height = 0; txt.width = txt.height = 0;
+// Progressive reveal of Plate 1 in reading order, ending with the curled hedgehog rolling into place.
+window.ANIM = function ({ out, ink, txt, hog, W, H, S, geo }) {
+  const makeBuffer = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = W * S;
+    canvas.height = H * S;
+    return canvas;
+  };
+
+  // Pre-compose the complete poster (without the hedgehog) and keep a clean paper copy for resets.
+  const fullPoster = makeBuffer();
+  const fullCtx = fullPoster.getContext('2d');
+  fullCtx.drawImage(out.canvas, 0, 0);
+  fullCtx.globalCompositeOperation = 'multiply';
+  fullCtx.drawImage(ink, 0, 0);
+  fullCtx.globalCompositeOperation = 'source-over';
+  fullCtx.drawImage(txt, 0, 0);
+
+  const paperBg = makeBuffer();
+  paperBg.getContext('2d').drawImage(out.canvas, 0, 0);
+
+  // Release intermediate offscreen buffers right away for mobile memory safety.
+  ink.width = ink.height = 0;
+  txt.width = txt.height = 0;
 
   const stage = document.getElementById('stage');
-  const hogC = document.getElementById('hog'), mk = document.getElementById('marker');
-  for (const c of [hogC, mk]) { c.width = W * S; c.height = H * S; }
-  const hx = hogC.getContext('2d'), mx = mk.getContext('2d');
+  const hogCanvas = document.getElementById('hog');
+  const markerCanvas = document.getElementById('marker');
   const replayBtn = document.getElementById('replay');
   const skipBtn = document.getElementById('skip');
 
-  const copy = (x0, y0, x1, y1, alpha = 1) => {
-    if (x1 <= x0 || y1 <= y0) return;
-    out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = alpha;
-    out.drawImage(full, x0 * S, y0 * S, (x1 - x0) * S, (y1 - y0) * S, x0 * S, y0 * S, (x1 - x0) * S, (y1 - y0) * S);
-    out.restore();
-  };
-  const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
-  const HOG = { x0: 280, y0: 1505, x1: 445, y1: 1665, cx: 360, cy: 1580 };
+  for (const canvas of [hogCanvas, markerCanvas]) {
+    canvas.width = W * S;
+    canvas.height = H * S;
+  }
+  const hogCtx = hogCanvas.getContext('2d');
+  const markerCtx = markerCanvas.getContext('2d');
 
-  const T_HEAD = 0.9, T_TOK = 1.8, T_EMB = 1.4, T_TOP = 0.6, T_BLOCK = 0.75, T_DELTA = 2.6, T_LOW = 1.1, T_HOG = 0.9, T_FOOT = 0.6;
-  const t0 = T_HEAD, t1 = t0 + T_TOK, t2 = t1 + T_EMB, t3 = t2 + T_TOP, t4 = t3 + 12 * T_BLOCK, t5 = t4 + T_DELTA, t6 = t5 + T_LOW, t7 = t6 + T_HOG, t8 = t7 + T_FOOT;
-  const yTop = geo.Y0 - 50;
-  function sweepY(t) {
-    if (t < t2) return yTop;
-    if (t < t3) return yTop + (geo.Y0 - yTop) * ease((t - t2) / T_TOP);
-    if (t < t4) { const k = (t - t3) / T_BLOCK, b = Math.floor(k), u = k - b; return geo.Y0 + (b + ease(Math.min(1, u * 1.25))) * geo.LH; }
-    if (t < t5) return geo.Y_END + (1500 - geo.Y_END) * ease((t - t4) / T_DELTA);
-    if (t < t6) return 1500 + (1712 - 1500) * ease((t - t5) / T_LOW);
+  // Bounding box and center of the curled hedgehog on Plate 1.
+  const HOG = { x0: 202, y0: 1502, x1: 362, y1: 1664, cx: 282, cy: 1582, r: 62 };
+
+  // Animation timeline (seconds).
+  const DUR = {
+    header: 0.85,
+    tokens: 1.7,
+    embedding: 1.35,
+    entry: 0.55,
+    block: 0.72,
+    delta: 2.4,
+    lower: 0.95,
+    hedgehog: 1.15,
+    footer: 0.55,
+  };
+  const T = {};
+  T.tokens = DUR.header;
+  T.embedding = T.tokens + DUR.tokens;
+  T.entry = T.embedding + DUR.embedding;
+  T.blocksEnd = T.entry + DUR.entry + 12 * DUR.block;
+  T.deltaEnd = T.blocksEnd + DUR.delta;
+  T.lowerEnd = T.deltaEnd + DUR.lower;
+  T.hogEnd = T.lowerEnd + DUR.hedgehog;
+  T.done = T.hogEnd + DUR.footer;
+
+  const yStreamStart = geo.Y0 - 50;
+
+  const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const smoothstep = t => {
+    const u = clamp01(t);
+    return u * u * (3 - 2 * u);
+  };
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp01(t), 3);
+
+  function copyRegion(x0, y0, x1, y1, alpha = 1) {
+    if (x1 <= x0 || y1 <= y0) return;
+    out.save();
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalAlpha = alpha;
+    out.drawImage(
+      fullPoster,
+      x0 * S, y0 * S, (x1 - x0) * S, (y1 - y0) * S,
+      x0 * S, y0 * S, (x1 - x0) * S, (y1 - y0) * S
+    );
+    out.restore();
+  }
+
+  function sweepYAt(t) {
+    if (t < T.embedding) return yStreamStart;
+    if (t < T.entry + DUR.entry) {
+      return yStreamStart + (geo.Y0 - yStreamStart) * smoothstep((t - T.entry) / DUR.entry);
+    }
+    if (t < T.blocksEnd) {
+      const k = (t - (T.entry + DUR.entry)) / DUR.block;
+      const block = Math.floor(k);
+      const frac = k - block;
+      return geo.Y0 + (block + smoothstep(Math.min(1, frac * 1.25))) * geo.LH;
+    }
+    if (t < T.deltaEnd) {
+      return geo.Y_END + (1500 - geo.Y_END) * smoothstep((t - T.blocksEnd) / DUR.delta);
+    }
+    if (t < T.lowerEnd) {
+      return 1500 + (1712 - 1500) * smoothstep((t - T.deltaEnd) / DUR.lower);
+    }
     return 1712;
   }
 
-  let start = null, lastY = yTop, lastTok = 40, lastEmb = 680, raf = 0, headDone = false, done = false;
+  function drawStreamMarker(t, y) {
+    markerCtx.clearRect(0, 0, markerCanvas.width, markerCanvas.height);
+    if (t < T.embedding || t >= T.blocksEnd + 0.4) return;
+
+    const my = Math.min(y, geo.Y_END);
+    const alpha = t < T.blocksEnd ? 1 : clamp01(1 - (t - T.blocksEnd) / 0.4);
+    const glow = markerCtx.createRadialGradient(geo.meX * S, my * S, 0, geo.meX * S, my * S, 28 * S);
+    glow.addColorStop(0, `rgba(196,122,44,${0.85 * alpha})`);
+    glow.addColorStop(0.35, `rgba(196,122,44,${0.35 * alpha})`);
+    glow.addColorStop(1, 'rgba(196,122,44,0)');
+
+    markerCtx.fillStyle = glow;
+    markerCtx.beginPath();
+    markerCtx.arc(geo.meX * S, my * S, 28 * S, 0, Math.PI * 2);
+    markerCtx.fill();
+
+    markerCtx.fillStyle = `rgba(27,36,32,${alpha})`;
+    markerCtx.beginPath();
+    markerCtx.arc(geo.meX * S, my * S, 3.2 * S, 0, Math.PI * 2);
+    markerCtx.fill();
+
+    if (t >= T.entry + DUR.entry && t < T.blocksEnd) {
+      const blockNum = Math.min(12, Math.floor((t - (T.entry + DUR.entry)) / DUR.block) + 1);
+      markerCtx.font = `600 ${15 * S}px "IBM Plex Mono", monospace`;
+      markerCtx.fillStyle = `rgba(30,86,73,${alpha})`;
+      markerCtx.textAlign = 'right';
+      markerCtx.fillText(`block ${blockNum}`, (geo.meX - 46) * S, (my - 10) * S);
+    }
+  }
+
+  // Roll the curled hedgehog smoothly down from the green ␣ball channel into its resting spot,
+  // with natural rolling rotation and a gentle plush settle at the end.
+  function drawHedgehogFrame(u) {
+    hogCtx.clearRect(0, 0, hogCanvas.width, hogCanvas.height);
+    const p = clamp01(u);
+
+    // Phase 1 (0 -> 0.72): roll down-left along the green ribbon's exit arc into resting position.
+    // Phase 2 (0.72 -> 1.0): soft damped wobble & tiny plush squash-stretch settle.
+    const rollT = easeOutCubic(Math.min(1, p / 0.72));
+    const settleT = p > 0.72 ? (p - 0.72) / 0.28 : 0;
+
+    // Gentle arc from upper-right (the green ␣ball channel) into (HOG.cx, HOG.cy).
+    const dx = (1 - rollT) * 96;
+    const dy = (1 - rollT) * -58 - Math.sin(rollT * Math.PI) * 14;
+
+    // Physically consistent counter-clockwise roll as it travels left, plus a cozy damped rock.
+    const rollAngle = (1 - rollT) * 1.85;
+    const rockAngle = settleT > 0 ? Math.sin(settleT * Math.PI * 2.2) * Math.exp(-3.5 * settleT) * 0.08 : 0;
+    const angle = rollAngle + rockAngle;
+
+    // Subtle squash-and-stretch on landing so the ball feels soft and light.
+    const bounce = settleT > 0 ? Math.sin(settleT * Math.PI * 2) * Math.exp(-4.0 * settleT) * 0.045 : 0;
+    const scaleX = (0.86 + 0.14 * rollT) * (1 + bounce);
+    const scaleY = (0.86 + 0.14 * rollT) * (1 - bounce);
+    const alpha = clamp01(p * 4.5);
+
+    const w = HOG.x1 - HOG.x0;
+    const h = HOG.y1 - HOG.y0;
+    hogCtx.save();
+    hogCtx.translate((HOG.cx + dx) * S, (HOG.cy + dy) * S);
+    hogCtx.rotate(angle);
+    hogCtx.scale(scaleX, scaleY);
+    hogCtx.globalAlpha = alpha;
+    hogCtx.drawImage(
+      hog,
+      HOG.x0 * S, HOG.y0 * S, w * S, h * S,
+      (HOG.x0 - HOG.cx) * S, (HOG.y0 - HOG.cy) * S, w * S, h * S
+    );
+    hogCtx.restore();
+  }
+
+  let startTime = null;
+  let lastY = yStreamStart;
+  let lastTokX = 40;
+  let lastEmbX = 680;
+  let rafId = 0;
+  let headerRevealed = false;
+  let finished = false;
+
   function reset() {
-    cancelAnimationFrame(raf);
-    out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = 1; out.drawImage(paper, 0, 0); out.restore();
-    hx.clearRect(0, 0, hogC.width, hogC.height); mx.clearRect(0, 0, mk.width, mk.height);
-    start = null; lastY = yTop; lastTok = 40; lastEmb = 680; headDone = false; done = false;
+    cancelAnimationFrame(rafId);
+    out.save();
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalAlpha = 1;
+    out.drawImage(paperBg, 0, 0);
+    out.restore();
+    hogCtx.clearRect(0, 0, hogCanvas.width, hogCanvas.height);
+    markerCtx.clearRect(0, 0, markerCanvas.width, markerCanvas.height);
+
+    startTime = null;
+    lastY = yStreamStart;
+    lastTokX = 40;
+    lastEmbX = 680;
+    headerRevealed = false;
+    finished = false;
     if (replayBtn) replayBtn.hidden = true;
     if (skipBtn) skipBtn.hidden = false;
   }
+
   function finish() {
-    cancelAnimationFrame(raf);
-    done = true;
-    out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = 1; out.drawImage(full, 0, 0);
-    out.globalCompositeOperation = 'multiply'; out.drawImage(hog, 0, 0); out.restore();
-    hx.clearRect(0, 0, hogC.width, hogC.height); mx.clearRect(0, 0, mk.width, mk.height);
+    cancelAnimationFrame(rafId);
+    finished = true;
+    out.save();
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalAlpha = 1;
+    out.drawImage(fullPoster, 0, 0);
+    out.globalCompositeOperation = 'multiply';
+    out.drawImage(hog, 0, 0);
+    out.restore();
+    hogCtx.clearRect(0, 0, hogCanvas.width, hogCanvas.height);
+    markerCtx.clearRect(0, 0, markerCanvas.width, markerCanvas.height);
     if (replayBtn) replayBtn.hidden = false;
     if (skipBtn) skipBtn.hidden = true;
   }
-  window.FINISH_POSTER_ANIM = () => { if (!done) finish(); };
 
-  function frame(now) {
-    if (start === null) start = now;
-    const t = (now - start) / 1000;
-    if (!headDone) { if (t < t0) copy(0, 0, W, 222, 0.12); else { copy(0, 0, W, 222); headDone = true; } }
-    if (t >= t0) { const x = 40 + (680 - 40) * ease((t - t0) / T_TOK); copy(lastTok, 222, x, yTop); lastTok = Math.max(lastTok, x); }
-    if (t >= t1) { const x = 680 + (W - 680) * ease((t - t1) / T_EMB); copy(lastEmb, 222, x, yTop); lastEmb = Math.max(lastEmb, x); }
-    const y = sweepY(t);
+  window.FINISH_POSTER_ANIM = () => {
+    if (!finished) finish();
+  };
+
+  function tick(now) {
+    if (startTime === null) startTime = now;
+    const t = (now - startTime) / 1000;
+
+    if (!headerRevealed) {
+      if (t < T.tokens) copyRegion(0, 0, W, 222, 0.14);
+      else { copyRegion(0, 0, W, 222, 1); headerRevealed = true; }
+    }
+    if (t >= T.tokens) {
+      const nextX = 40 + (680 - 40) * smoothstep((t - T.tokens) / DUR.tokens);
+      copyRegion(lastTokX, 222, nextX, yStreamStart);
+      lastTokX = Math.max(lastTokX, nextX);
+    }
+    if (t >= T.embedding) {
+      const nextX = 680 + (W - 680) * smoothstep((t - T.embedding) / DUR.embedding);
+      copyRegion(lastEmbX, 222, nextX, yStreamStart);
+      lastEmbX = Math.max(lastEmbX, nextX);
+    }
+
+    const y = sweepYAt(t);
     if (y > lastY) {
-      copy(0, lastY, W, y);
-      if (y > HOG.y0) { out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.drawImage(paper, HOG.x0 * S, HOG.y0 * S, (HOG.x1 - HOG.x0) * S, (HOG.y1 - HOG.y0) * S, HOG.x0 * S, HOG.y0 * S, (HOG.x1 - HOG.x0) * S, (HOG.y1 - HOG.y0) * S); out.restore(); }
+      copyRegion(0, lastY, W, y);
+      // Keep the hedgehog's resting area clean paper until it rolls in.
+      if (y > HOG.y0) {
+        out.save();
+        out.setTransform(1, 0, 0, 1, 0, 0);
+        out.drawImage(
+          paperBg,
+          HOG.x0 * S, HOG.y0 * S, (HOG.x1 - HOG.x0) * S, (HOG.y1 - HOG.y0) * S,
+          HOG.x0 * S, HOG.y0 * S, (HOG.x1 - HOG.x0) * S, (HOG.y1 - HOG.y0) * S
+        );
+        out.restore();
+      }
       lastY = y;
     }
-    mx.clearRect(0, 0, mk.width, mk.height);
-    if (t >= t2 && t < t4 + 0.4) {
-      const my = Math.min(y, geo.Y_END), a = t < t4 ? 1 : 1 - (t - t4) / 0.4;
-      const g = mx.createRadialGradient(geo.meX * S, my * S, 0, geo.meX * S, my * S, 28 * S);
-      g.addColorStop(0, `rgba(196,122,44,${0.85 * a})`); g.addColorStop(0.35, `rgba(196,122,44,${0.35 * a})`); g.addColorStop(1, 'rgba(196,122,44,0)');
-      mx.fillStyle = g; mx.beginPath(); mx.arc(geo.meX * S, my * S, 28 * S, 0, 6.3); mx.fill();
-      mx.fillStyle = `rgba(27,36,32,${a})`; mx.beginPath(); mx.arc(geo.meX * S, my * S, 3.2 * S, 0, 6.3); mx.fill();
-      if (t >= t3 && t < t4) { const blk = Math.min(12, Math.floor((t - t3) / T_BLOCK) + 1); mx.font = `600 ${15 * S}px "IBM Plex Mono", monospace`; mx.fillStyle = `rgba(30,86,73,${a})`; mx.textAlign = 'right'; mx.fillText('block ' + blk, (geo.meX - 46) * S, (my - 10) * S); }
+
+    drawStreamMarker(t, y);
+
+    if (t >= T.lowerEnd && t < T.done) {
+      drawHedgehogFrame((t - T.lowerEnd) / DUR.hedgehog);
     }
-    if (t >= t6 && t < t7) {
-      const u = (t - t6) / T_HOG, sc = 0.4 + 0.6 * (1 - Math.pow(1 - u, 3)) + 0.08 * Math.sin(u * Math.PI), rot = (1 - ease(u)) * -2.2, dx = (1 - ease(u)) * -120;
-      hx.clearRect(0, 0, hogC.width, hogC.height); hx.save(); hx.translate((HOG.cx + dx) * S, HOG.cy * S); hx.rotate(rot); hx.scale(sc, sc); hx.globalAlpha = Math.min(1, u * 3);
-      hx.drawImage(hog, HOG.x0 * S, HOG.y0 * S, (HOG.x1 - HOG.x0) * S, (HOG.y1 - HOG.y0) * S, (HOG.x0 - HOG.cx) * S, (HOG.y0 - HOG.cy) * S, (HOG.x1 - HOG.x0) * S, (HOG.y1 - HOG.y0) * S); hx.restore();
+    if (t >= T.hogEnd) {
+      copyRegion(0, 1712, W, H, clamp01((t - T.hogEnd) / DUR.footer));
     }
-    if (t >= t7) { copy(0, 1712, W, H, Math.min(1, (t - t7) / T_FOOT)); }
-    if (t >= t8) { finish(); return; }
-    raf = requestAnimationFrame(frame);
+    if (t >= T.done) {
+      finish();
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
   }
-  if (replayBtn) replayBtn.addEventListener('click', () => { reset(); raf = requestAnimationFrame(frame); });
+
+  if (replayBtn) {
+    replayBtn.addEventListener('click', () => {
+      reset();
+      rafId = requestAnimationFrame(tick);
+    });
+  }
   if (skipBtn) skipBtn.addEventListener('click', finish);
+
   stage.classList.add('ready');
   const loading = document.getElementById('loading');
   if (loading) loading.hidden = true;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still\b/.test(location.search);
+
+  const prefersStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still\b/.test(location.search);
   reset();
-  const at = /[?&]t=([\d.]+)/.exec(location.search);
-  if (still) finish();
-  else if (at) { const orig = requestAnimationFrame; window.requestAnimationFrame = () => 0; for (let ms = 0; ms <= +at[1] * 1000; ms += 16) frame(ms); window.requestAnimationFrame = orig; }
-  else raf = requestAnimationFrame(frame);
+  const seekAt = /[?&]t=([\d.]+)/.exec(location.search);
+  if (prefersStill) {
+    finish();
+  } else if (seekAt) {
+    const origRaf = window.requestAnimationFrame;
+    window.requestAnimationFrame = () => 0;
+    for (let ms = 0; ms <= Number(seekAt[1]) * 1000; ms += 16) tick(ms);
+    window.requestAnimationFrame = origRaf;
+  } else {
+    rafId = requestAnimationFrame(tick);
+  }
 };
 </script>
 <script>
@@ -1785,7 +1993,7 @@ const F = { title: '"Fraunces"', hand: '"Caveat"', mono: '"IBM Plex Mono"' };
 function text(s, x, y, { font = F.hand, size = 20, weight = 400, color = C.ink, align = 'left', italic = false, alpha = 1, rot = 0, ctx = txt, base = 'alphabetic', bg = false } = {}) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base;
   ctx.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`;
-  if (bg) { const w = ctx.measureText(s).width + 14; ctx.fillStyle = 'rgba(242,241,236,0.92)'; ctx.fillRect(align === 'center' ? -w / 2 : -7, -size * 0.8, w, size * 1.05); ctx.fillStyle = color; }
+  if (bg) { const w = ctx.measureText(s).width + 14; ctx.fillStyle = 'rgba(242,241,236,0.92)'; ctx.fillRect(align === 'center' ? -w / 2 : align === 'right' ? -w + 7 : -7, -size * 0.8, w, size * 1.05); ctx.fillStyle = color; }
   if (!s.includes('␣')) { ctx.fillText(s, 0, 0); ctx.restore(); return; }
   const parts = s.split('␣'), sw = size * 0.42, gap = size * 0.06;
   const total = parts.reduce((a, q) => a + ctx.measureText(q).width, 0) + (parts.length - 1) * (sw + 2 * gap);
@@ -1804,6 +2012,22 @@ function wrap(s, x, y, maxW, o = {}) {
   const size = o.size || 20, lh = o.lh || size * 1.3; txt.font = `${o.weight || 400} ${size}px ${o.font}`;
   const lines = []; for (const para of s.split('\n')) { let line = ''; for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w; if (txt.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; } lines.push(line); }
   lines.forEach((l, i) => text(l, x, y + i * lh, o)); return y + lines.length * lh;
+}
+function stepTitle(n, label, x, y) {
+  const r = 11, cx = x + r, cy = y - 5.5;
+  txt.fillStyle = C.madder; txt.beginPath(); txt.arc(cx, cy, r, 0, 6.3); txt.fill();
+  text(String(n), cx, cy + 4.5, { font: F.title, size: 13.5, weight: 800, color: C.paper, align: 'center' });
+  text(label, x + r * 2 + 9, y, { font: F.title, size: 18, weight: 600, color: C.ink });
+}
+function curvedArrow(p0, pc, p1, { w = 1.25, color = C.madder, head = 8.5 } = {}) {
+  const pts = [];
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16, u = 1 - t;
+    pts.push([u * u * p0[0] + 2 * u * t * pc[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * pc[1] + t * t * p1[1]]);
+  }
+  pencil(ink, pts, { w, color, passes: 1, wobble: 0.25 });
+  const a = Math.atan2(p1[1] - pc[1], p1[0] - pc[0]), sp = 0.48;
+  pencil(ink, [[p1[0] - Math.cos(a - sp) * head, p1[1] - Math.sin(a - sp) * head], p1, [p1[0] - Math.cos(a + sp) * head, p1[1] - Math.sin(a + sp) * head]], { w, color, passes: 1, wobble: 0.15 });
 }
 const show = t => t.replace(/^ /, '␣');
 const pct = p => (p * 100 >= 10 ? (p * 100).toFixed(1) : (p * 100).toFixed(p * 100 >= 1 ? 1 : 2)) + '%';
@@ -1852,7 +2076,7 @@ function paper() {
 function header() {
   text('AN ILLUSTRATED GPT-2', 64, 70, { font: F.mono, size: 13, color: C.sepia, weight: 500 });
   text('The life of a token', 60, 150, { font: F.title, size: 74, weight: 800, color: C.ink });
-  text('one word’s trip through GPT-2 small (124 million parameters), drawn from its real numbers', 64, 192, { font: F.title, size: 23, italic: true, color: C.graphite });
+  text('one token’s trip through GPT-2 small (124M parameters), drawn from its real numbers', 64, 192, { font: F.title, size: 23, italic: true, color: C.graphite });
   // the sentence, as read
   text('“The hedgehog curled up into a …”', 1136, 112, { font: F.hand, size: 34, weight: 600, align: 'right', color: C.madder });
   text('what comes next?', 1136, 142, { font: F.hand, size: 25, align: 'right', color: C.graphite });
@@ -1861,7 +2085,7 @@ function header() {
 
 // ================= TOKENS =================
 function tokens() {
-  text('1 · cut into tokens', 64, 232, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
+  stepTitle(1, 'Cut into tokens', 64, 236);
   for (let p = 0; p < T; p++) {
     const x = laneX(p), me = p === ME; txt.font = `600 ${me ? 26 : 22}px ${F.hand}`;
     const tw = Math.max(34, txt.measureText(show(D.tokens[p])).width / 2 + 14), b = blob(x, Y_TOK, tw, 25, 40, 0.06);
@@ -1875,7 +2099,8 @@ function tokens() {
   const xa = laneX(1) - 30, xb = laneX(2) + 30;
   pencil(ink, [[xa, 272], [xa + 6, 265], [(xa + xb) / 2 - 6, 265], [(xa + xb) / 2, 258], [(xa + xb) / 2 + 6, 265], [xb - 6, 265], [xb, 272]], { w: 1, color: C.madder });
   text('one word, two tokens', (xa + xb) / 2, 253, { font: F.hand, size: 19, align: 'center', color: C.madder });
-  text('we follow this one  →', laneX(ME) - 36, Y_TOK - 36, { font: F.hand, size: 20, color: C.madder, align: 'right', rot: 0.06 });
+  text('we follow this one', laneX(ME) - 52, Y_TOK - 42, { font: F.hand, size: 20, color: C.madder, align: 'right', rot: 0.03 });
+  curvedArrow([laneX(ME) - 46, Y_TOK - 46], [laneX(ME) - 20, Y_TOK - 46], [laneX(ME) - 14, Y_TOK - 26]);
 }
 
 // ================= EMBEDDING =================
@@ -1890,16 +2115,15 @@ function barcode(ctx, v, x, y, w, h) {
 }
 function embedding() {
   const x = 705, w = 425;
-  text('2 · look each token up', 705, 252, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
+  stepTitle(2, 'Look each token up', 705, 252);
   text('row 257 of the token table (50,257 rows × 768)', x, 290, { font: F.hand, size: 19 });
   barcode(ink, D.emb_tok, x, 297, w, 14);
   text('+  row 6 of the position table (1,024 rows × 768)', x, 336, { font: F.hand, size: 19 });
   barcode(ink, D.emb_pos, x, 343, w, 14);
   text('= 768 numbers. That’s the token now.', x, 384, { font: F.hand, size: 19, color: C.madder, weight: 600 });
   // arrow from strips into my stream
-  const ax = laneX(ME) + 26, ay = Y0 - 40;
-  pencil(ink, [[x - 4, 377], [x - 30, 390], [ax, ay]], { w: 1, color: C.madder });
-  pencil(ink, [[ax + 2, ay - 9], [ax, ay], [ax + 9, ay - 2]], { w: 1, color: C.madder });
+  const ax = laneX(ME) + 20, ay = Y0 - 38;
+  curvedArrow([x - 6, 378], [ax + 6, 380], [ax, ay], { w: 1.2 });
 }
 
 // ================= STREAMS =================
@@ -1977,15 +2201,15 @@ function blocks() {
     pencil(ink, [[x0, ym - 5.5], [x0 + bw, ym - 5.5], [x0 + bw, ym + 5.5], [x0, ym + 5.5], [x0, ym - 5.5]], { w: 0.9, color: C.ink, alpha: 0.8, passes: 1, wobble: 0.2 });
   }
   text('BLOCK', 22, Y0 - 6, { font: F.mono, size: 10, color: C.sepia, weight: 500 });
-  // call-outs for the two named heads
-  const yc = yAtt(3) + 3, ycx = (laneX(3) + laneX(ME)) / 2;
-  text('block 4, head 10: 74% on ␣curled', ycx - 60, yc + 28, { font: F.hand, size: 17, color: C.madder, weight: 600, rot: -0.03, bg: true });
-  const yp = yAtt(4) + 7; text('block 5, head 12: 100% on ␣into', ycx - 34, yp + 30, { font: F.hand, size: 17, color: C.madder, weight: 600, rot: -0.03, bg: true });
+  // call-outs for the two named heads (right-aligned clear of the MLP bar)
+  const yc = yAtt(3) + 3, xr = laneX(ME) - halfW(ME, yMlp(4)) - 22;
+  text('block 4, head 10: 74% on ␣curled', xr, yc + 26, { font: F.hand, size: 17, color: C.madder, weight: 600, align: 'right', rot: -0.02, bg: true });
+  const yp = yAtt(4) + 7; text('block 5, head 12: 100% on ␣into', xr, yp + 28, { font: F.hand, size: 17, color: C.madder, weight: 600, align: 'right', rot: -0.02, bg: true });
 }
 
 // ================= LOGIT LENS column =================
 function lens() {
-  const x = 705; text('3 · what it would say, if it stopped here', x, Y0 - 22, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
+  const x = 705; stepTitle(3, 'What it would say, if it stopped here', x, Y0 - 22);
   for (let k = 0; k <= 12; k++) {
     const L = D.layers[k], y = k === 0 ? Y0 + 12 : yMlp(k - 1) + 10;
     const [w, p] = L.top[0], isBall = w === ' ball', size = 16 + Math.min(24, 40 * p);
@@ -2003,21 +2227,21 @@ function notes() {
   const x = 932, w = 232; let y;
   const note = (n, title, body, yy) => { text(n, x - 22, yy + 1, { font: F.title, size: 18, weight: 800, color: C.madder }); text(title, x, yy, { font: F.title, size: 16, weight: 600 }); return wrap(body, x, yy + 20, w, { size: 18, lh: 18.5, color: C.graphite }); };
   y = note('a', 'The stream', 'Each token flows down its own stream of 768 numbers. Every block reads the stream and adds to it. Nothing gets overwritten.', 470);
-  y = note('b', 'How to read it', 'Across the stream are its 768 numbers, ochre for plus and blue for minus. The width shows the vector’s length on a log scale, from 4.8 to 424.', y + 13);
+  y = note('b', 'How to read it', 'Across the stream are its 768 numbers, yellow for plus and blue for minus. The width shows the vector’s length on a log scale, from 4.8 to 424.', y + 13);
   y = note('c', 'Attention', 'Attention is the only place where one stream reads another. Each block has 12 heads. A thread is one head, drawn to the token it reads the most.', y + 13);
   y = note('d', 'A head that joins words', 'Block 5, head 12 reads the token just before. From hog it reads ␣hedge (0.99996). From ␣a it reads ␣into.', y + 13);
   y = note('e', 'The sink', '89 of 144 heads put over half their attention on “The”. Its vector reaches length 2,990. Heads with nothing useful to read put their weight there.', y + 13);
-  y = note('f', 'MLP', 'Then each block widens the stream to 3,072 neurons and back. The yellow beads show the share that fire for ␣a: 290 to 828.', y + 13);
+  y = note('f', 'MLP', 'Then each block widens the stream to 3,072 neurons and back. The yellow dots show the share that fire for ␣a: 290 to 828.', y + 13);
   y = note('g', 'The guess forms', 'The middle column reads the stream early, with a trick called the logit lens. The guess goes from generic words to small, then ball.', y + 13);
 }
 
 // ================= OUTPUT =================
 function output() {
   const cx = laneX(ME), y = Y_END + 18;
-  text('4 · one last LayerNorm, then the token table again', 64, 1202, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
-  const yy = wrap('The same 50,257-row table from step 2, turned around, gives every token a score. Softmax turns the scores into probabilities that add up to 100%.', 64, 1224, 345, { size: 18.5, lh: 19, color: C.graphite });
-  text('5 · a probability for every next token', 64, yy + 14, { font: F.mono, size: 12, color: C.sepia, weight: 500 });
-  wrap('The stream splits by probability. Each channel is as wide as its probability. The model never picks a word. The code around it does, often by sampling.', 64, yy + 36, 300, { size: 18.5, lh: 19, color: C.graphite });
+  stepTitle(4, 'One last LayerNorm, then the token table again', 44, 1188);
+  const yy = wrap('The same 50,257-row table from step 2, turned around, gives every token a score. Softmax turns the scores into probabilities that add up to 100%.', 44, 1212, 345, { size: 18.5, lh: 19, color: C.graphite });
+  stepTitle(5, 'A probability for every next token', 44, yy + 14);
+  wrap('The stream splits into channels sized by probability: green for ␣ball (64.2%), narrow blue ones for runners-up, and a fan for the rest. A decoding step then picks one token, usually by sampling.', 44, yy + 38, 265, { size: 18.5, lh: 19, color: C.graphite });
   // the tied-weights loop: a thin line from the token table down the right edge
   const pts = [[1134, 304], [1170, 330], [1176, 600], [1174, 900], [1176, 1150], [1120, Y_END - 4], [laneX(ME) + halfW(ME, Y_END) + 12, Y_END + 9]];
   pencil(ink, pts, { w: 0.8, color: C.madder, alpha: 0.6, passes: 1 });
@@ -2054,62 +2278,24 @@ function delta() {
     acc += sw;
   }
   // labels
-  top.slice(1).forEach(t => { const ex = ends.get(t); text(show(t.w), ex + 4, y1 + 12, { font: F.hand, size: 21, weight: 600, rot: Math.PI / 2.6 }); text(pct(t.p), ex - 3, y1 + 14, { font: F.mono, size: 10, color: C.graphite, rot: Math.PI / 2.6 }); });
-  wrap('the other 50,245 tokens', 40, y1 + 6, 170, { font: F.hand, size: 20, weight: 600 });
-  text(pct(rest.p) + ' together', 40, y1 + 48, { font: F.mono, size: 11, color: C.graphite });
+  top.slice(1).forEach(t => { const ex = ends.get(t); text(show(t.w), ex + 6, y1 + 12, { font: F.hand, size: 21, weight: 600, rot: Math.PI / 2.6 }); text(pct(t.p), ex - 10, y1 + 14, { font: F.mono, size: 10, color: C.graphite, rot: Math.PI / 2.6 }); });
+  wrap('the other 50,245 tokens', 40, y1 + 26, 175, { font: F.hand, size: 20, weight: 600 });
+  text(pct(rest.p) + ' together', 40, y1 + 50, { font: F.mono, size: 11, color: C.graphite });
 }
 
 // ================= THE HEDGEHOG (curled into a ball) =================
-function hedgehog(cx, cy, r) {
-  const fx = cx + r * 0.36, fy = cy + r * 0.42, frx = r * 0.44, fry = r * 0.33, fa = -0.55; // face ellipse
-  const inFace = (x, y, m = 1) => { const dx = x - fx, dy = y - fy, u = (dx * Math.cos(-fa) - dy * Math.sin(-fa)) / (frx * m), v = (dx * Math.sin(-fa) + dy * Math.cos(-fa)) / (fry * m); return u * u + v * v < 1; };
-  const ell = (m, a0, a1, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; const x = Math.cos(a) * frx * m, y = Math.sin(a) * fry * m; return [fx + x * Math.cos(fa) - y * Math.sin(fa), fy + x * Math.sin(fa) + y * Math.cos(fa)]; });
-  // soft shadow
-  hatch(ink, polyPath(blob(cx + 4, cy + r * 1.0, r * 0.95, 6, 30, 0.03)), { color: C.graphite, alpha: 0.28, gap: 1.5, angle: 0.05, box: [cx - r, cy + r * 0.9, cx + r + 10, cy + r + 10] });
-  // body: a calm round shape, lighter toward the top left
-  const body = blob(cx, cy, r, r * 0.96, 80, 0.008);
-  hatch(ink, polyPath(body), { color: '#d6cab8', alpha: 0.6, gap: 1.2, angle: -0.8, box: [cx - r, cy - r, cx + r, cy + r], layers: 2 });
-  hatch(ink, ctx => { ctx.arc(cx + r * 0.25, cy + r * 0.2, r * 0.85, 0, 6.3); }, { color: '#a8998a', alpha: 0.22, gap: 1.6, angle: -0.8, box: [cx - r, cy - r, cx + r * 1.1, cy + r * 1.1] });
-  // quills: tidy rows of short swept strokes
-  for (let k = 0; k < 5; k++) {
-    const rad = r * (0.28 + k * 0.15), n = Math.round(2 * Math.PI * rad / 13);
-    for (let i = 0; i < n; i++) {
-      const a = i / n * Math.PI * 2 + k * 0.21, x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad * 0.96;
-      if (inFace(x, y, 1.32)) continue;
-      const sw = a + 0.55, len = 6.5 + k * 0.6;
-      pencil(ink, [[x, y], [x + Math.cos(sw) * len, y + Math.sin(sw) * len]], { w: 1.4, color: (i + k) % 3 ? C.quillDark : '#f7efe0', alpha: 0.9, passes: 1, wobble: 0.05 });
-    }
-  }
-  // spiky fringe on the back
-  for (let i = 0; i < 44; i++) {
-    const a = i / 44 * Math.PI * 2, x = cx + Math.cos(a) * r * 0.99, y = cy + Math.sin(a) * r * 0.95;
-    if (inFace(x, y, 1.35)) continue;
-    const sw = a + 0.5; pencil(ink, [[x - Math.cos(a) * 2, y - Math.sin(a) * 2], [x + Math.cos(sw) * 6, y + Math.sin(sw) * 6]], { w: 1.2, color: C.quillDark, alpha: 0.85, passes: 1, wobble: 0.05 });
-  }
-  // face
-  const face = ell(1, 0, Math.PI * 2, 48);
-  hatch(ink, polyPath(face), { color: '#f1e2c6', alpha: 0.95, gap: 1, angle: -0.6, box: [fx - frx, fy - frx, fx + frx, fy + frx], layers: 2 });
-  pencil(ink, face, { w: 1, color: C.ink, alpha: 0.6, passes: 1, wobble: 0.1 });
-  // ear
-  const [ex2, ey2] = ell(1, -Math.PI * 0.42, -Math.PI * 0.42, 1)[0]; const ear = blob(ex2 + 2, ey2 - 1, 6.5, 5.5, 18, 0.02);
-  hatch(ink, polyPath(ear), { color: '#e8c9a8', alpha: 1, gap: 0.9, box: [ex2 - 6, ey2 - 8, ex2 + 10, ey2 + 6] }); pencil(ink, ear, { w: 0.9, alpha: 0.6, passes: 1, wobble: 0.05 });
-  // nose at the snout tip, closed eye, cheek
-  const sd = Math.PI * 0.8, sbx = fx + Math.cos(sd) * frx * 0.78, sby = fy + Math.sin(sd) * fry * 1.05;
-  const snout = Array.from({ length: 25 }, (_, i) => { const a = i / 24 * Math.PI * 2, u = Math.cos(a) * 11 * (Math.cos(a) > 0 ? 1.25 : 0.8), v = Math.sin(a) * 7.5; return [sbx + u * Math.cos(sd) - v * Math.sin(sd), sby + u * Math.sin(sd) + v * Math.cos(sd)]; });
-  hatch(ink, polyPath(snout), { color: '#f1e2c6', alpha: 1, gap: 0.9, angle: -0.6, box: [sbx - 16, sby - 16, sbx + 16, sby + 16], layers: 2 });
-  pencil(ink, snout.slice(0, 9).concat(snout.slice(17)), { w: 0.9, color: C.ink, alpha: 0.6, passes: 1, wobble: 0.05 });
-  const nx0 = sbx + Math.cos(sd) * 13.2, ny0 = sby + Math.sin(sd) * 13.2;
-  ink.fillStyle = C.ink; ink.beginPath(); ink.ellipse(nx0, ny0, 3.8, 3.1, sd, 0, 6.3); ink.fill();
-  ink.fillStyle = '#ffffff'; ink.globalAlpha = 0.7; ink.beginPath(); ink.arc(nx0 - 1.2, ny0 - 1.2, 1, 0, 6.3); ink.fill(); ink.globalAlpha = 1;
-  const exy = [fx - r * 0.06, fy - r * 0.02]; pencil(ink, Array.from({ length: 9 }, (_, i) => { const a = Math.PI * 0.15 + i / 8 * Math.PI * 0.7; return [exy[0] + Math.cos(a) * 5, exy[1] + Math.sin(a) * 3.2 - 2]; }), { w: 1.6, color: C.ink, alpha: 0.9, passes: 1, wobble: 0.03 });
-  ink.globalAlpha = 0.45; ink.fillStyle = '#e48c84'; ink.beginPath(); ink.ellipse(fx + r * 0.02, fy + r * 0.12, 6.5, 4.2, fa, 0, 6.3); ink.fill(); ink.globalAlpha = 1;
-  // tiny paws
-  for (const [px, py] of [[fx - r * 0.12, fy + r * 0.36], [fx + r * 0.08, fy + r * 0.4]]) { const paw = blob(px, py, 5, 3.6, 14, 0.03); hatch(ink, polyPath(paw), { color: '#e3c3a2', alpha: 1, gap: 0.8, box: [px - 6, py - 5, px + 6, py + 5] }); pencil(ink, paw, { w: 0.8, alpha: 0.55, passes: 1, wobble: 0.05 }); }
+function drawHedgehog(ctx, cx, cy, r) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { const sz = r * 2.48; ctx.drawImage(img, cx - sz / 2, cy - sz / 2, sz, sz); resolve(); };
+    img.onerror = resolve;
+    img.src = window.HOG_SRC || 'hedgehog.webp';
+  });
 }
 function ballLabel() {
-  text('␣ball', 450, 1585, { font: F.title, size: 64, weight: 800, color: C.madder });
-  text(pct(D.final_top[0][1]), 452, 1620, { font: F.mono, size: 22, weight: 500, color: C.ink });
-  wrap('the hedgehog does what hedgehogs do', 452, 1648, 250, { font: F.hand, size: 21, color: C.graphite });
+  text('␣ball', 368, 1585, { font: F.title, size: 64, weight: 800, color: C.madder });
+  text(pct(D.final_top[0][1]), 370, 1620, { font: F.mono, size: 22, weight: 500, color: C.ink });
+  wrap('the hedgehog does what hedgehogs do', 370, 1648, 295, { font: F.hand, size: 21, color: C.graphite });
 }
 
 // ================= FOOTER =================
@@ -2119,16 +2305,16 @@ function marks() {
   m('a', cx - halfW(ME, Y0 - 30) - 16, Y0 - 30);
   m('b', cx - halfW(ME, Y_END - 26) - 16, Y_END - 26 + 8);
   m('c', laneX(4) + 4, yAtt(1) - 14);
-  m('d', laneX(4) - 30, yAtt(4) + 30);
+  m('d', laneX(3) + 18, yAtt(4) + 30);
   m('e', laneX(0), yAtt(5) + 26);
   m('f', cx + halfW(ME, yMlp(0)) + 22, yMlp(0));
-  m('g', 692, Y0 - 26);
+  m('g', 865, yMlp(1) + 4);
   text('␣ marks the space in front of a token', 64, 386, { font: F.mono, size: 11, color: C.sepia });
 }
 function legend() {
   const x = 748, y = 1606;
   text('HOW TO READ IT', x, y, { font: F.mono, size: 11, color: C.sepia, weight: 500 });
-  pencil(ink, [[x, y + 18], [x + 36, y + 22]], { w: 2.2, color: C.madder, passes: 1 }); text('a head reading a word', x + 46, y + 25, { size: 18 });
+  pencil(ink, [[x, y + 18], [x + 36, y + 22]], { w: 2.2, color: C.madder, passes: 1 }); text('a head reading a token', x + 46, y + 25, { size: 18 });
   pencil(ink, [[x, y + 42], [x + 36, y + 46]], { w: 0.9, color: C.graphite, alpha: 0.5, passes: 1 }); text('a head reading “The”', x + 46, y + 49, { size: 18 });
   const bz = Array.from({ length: 60 }, (_, i) => (i / 59) * 2 - 1); barcode(ink, bz, x + 232, y + 13, 70, 10); text('−  0  +', x + 312, y + 23, { font: F.mono, size: 11, color: C.graphite });
   text('one stream’s 768 numbers', x + 232, y + 49, { size: 18 });
@@ -2148,8 +2334,8 @@ function tooth(ctx, strength) {
 document.fonts.ready.then(async () => {
   await Promise.all([`800 40px ${F.title}`, `italic 400 20px ${F.title}`, `600 20px ${F.title}`, `400 20px ${F.hand}`, `700 20px ${F.hand}`, `400 12px ${F.mono}`, `500 12px ${F.mono}`].map(f => document.fonts.load(f)));
   paper(); header(); tokens(); embedding(); otherStreams(); myStream(); blocks(); lens(); notes(); output(); delta(); ballLabel(); legend(); footer(); marks();
-  const main = ink, hog = layer(); ink = hog; hedgehog(360, 1580, 62); ink = main;
-  tooth(ink, 0.015); tooth(hog, 0.04);
+  const main = ink, hog = layer(); await drawHedgehog(hog, 282, 1582, 62);
+  tooth(ink, 0.015);
   if (window.ANIM) { window.ANIM({ out, ink: main.canvas, txt: txt.canvas, hog: hog.canvas, W, H, S, geo: { Y0, Y_END, LH, meX: laneX(ME) } }); return; }
   for (const c of [main.canvas, hog.canvas]) { out.globalCompositeOperation = 'multiply'; out.drawImage(c, 0, 0); }
   out.globalCompositeOperation = 'source-over'; out.drawImage(txt.canvas, 0, 0);

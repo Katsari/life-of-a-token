@@ -99,6 +99,7 @@ h2 { font-weight: 700; font-size: clamp(1.65rem, 3.2vw, 2.3rem); margin: var(--s
 .parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2); padding-top: 14px; border-top: 1px solid var(--rule); }
 .parts button { font-family: var(--mono); font-size: 0.74rem; padding: 6px 9px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 4px; cursor: pointer; }
 .parts button[aria-pressed="true"] { background: var(--madder); border-color: var(--madder); color: var(--paper); }
+.parts button[aria-pressed="true"] .tok { background: rgba(242, 241, 236, 0.18); color: var(--paper); }
 .parts button:focus-visible, .close:focus-visible, .stage-btn:focus-visible, a:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
 .close { display: none; }
 .tok { font-family: var(--mono); font-size: 0.9em; background: var(--paper-deep); padding: 0 0.3em; border-radius: 3px; white-space: nowrap; }
@@ -201,7 +202,7 @@ a { color: var(--madder); text-underline-offset: 3px; }
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'outline'); svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
     frame.appendChild(svg);
     let cur;
-    const intro = 'Hover or tap any part of the poster, or pick a section below. A pine outline marks the region and this panel shows a close-up.';
+    const intro = 'Hover or tap any part of the poster, or pick a section below. A green outline marks the region and this panel shows a close-up.';
     function drawArrow(animate) {
       arrow.innerHTML = '';
       if (!cur || coarse.matches) return;

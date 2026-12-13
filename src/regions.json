@@ -10,12 +10,12 @@
       ],
       "title": "The prompt",
       "body": [
-        "We feed GPT-2 small (124 million parameters) seven tokens and watch it predict the next one.",
-        "Every stripe, thread, bead, and probability on this poster comes directly from that single forward pass."
+        "We feed GPT-2 small (124M parameters) seven tokens and watch it predict the next one.",
+        "Every stripe, thread, dot, and probability on this poster comes directly from that single forward pass."
       ],
       "img": "crops/p1-intro.webp",
       "iw": 960,
-      "ih": 221
+      "ih": 157
     },
     {
       "id": "tokens",
@@ -27,8 +27,8 @@
       ],
       "title": "Split into tokens",
       "body": [
-        "GPT-2 reads pieces from a fixed vocabulary of 50,257 tokens. Because hedgehog is not in the list as one entry, it splits into ␣hedge and [[hog]].",
-        "We follow the final token, ␣a (ID 257), because its stream produces the prediction for the next word."
+        "GPT-2 maps input text to a fixed vocabulary of 50,257 subword tokens. Because hedgehog is not a single entry, the tokenizer splits it into ␣hedge and [[hog]].",
+        "We follow the final token, ␣a (ID 257), because its stream produces the prediction for the next token."
       ],
       "img": "crops/p1-tokens.webp",
       "iw": 960,
@@ -45,7 +45,7 @@
       "title": "Embedding lookup",
       "body": [
         "Token 257 pulls row 257 from the token table (768 numbers) and adds row 6 from the position table so the model knows its index.",
-        "The two strips show the actual values: ochre is positive and blue is negative."
+        "The two strips show the actual values: yellow is positive and blue is negative."
       ],
       "img": "crops/p1-lookup.webp",
       "iw": 960,
@@ -62,7 +62,7 @@
       "title": "Attention heads",
       "body": [
         "Attention is the only step where one token reads from earlier tokens. Each of the 12 blocks runs 12 heads in parallel.",
-        "Each thread connects a head to the single token it attends to most, with thickness proportional to weight. Pine threads read content words, and grey threads point to The.",
+        "Each thread connects a head to the token it attends to most, with thickness proportional to attention weight. Green threads point to content tokens, and grey threads point to [[The]].",
         "Block 4, head 10 puts 74% of its weight on ␣curled. Block 5, head 12 acts as a previous-token head: from [[hog]] it reads ␣hedge (99.996%), and from ␣a it reads ␣into (100%)."
       ],
       "img": "crops/p1-threads.webp",
@@ -79,7 +79,7 @@
       ],
       "title": "The attention sink",
       "body": [
-        "89 of the 144 heads put more than half of their weight on the first token, The. After block 6, its vector length hits 2,990 while the other tokens stay between 71 and 92.",
+        "89 of the 144 heads put more than half of their weight on the first token, [[The]]. After block 6, its vector length hits 2,990 while the other tokens stay between 71 and 92.",
         "Attention weights must sum to 100%, so heads with nothing useful to read park their weight on the first token. This pattern is called an attention sink."
       ],
       "img": "crops/p1-sink.webp",
@@ -97,7 +97,7 @@
       "title": "Residual stream and MLP",
       "body": [
         "Each token travels down a 768-number residual stream. Every block reads the stream and adds its update rather than overwriting it, so the vector grows from length 4.8 to 424 (shown on a log scale).",
-        "After attention, an MLP expands the 768 numbers to 3,072 neurons through GELU and projects them back. Amber beads show how many neurons fire for ␣a, ranging from 290 in block 1 to 828 in block 2."
+        "After attention, an MLP expands the 768 numbers to 3,072 neurons through GELU and projects them back. Yellow dots show how many neurons fire for ␣a, ranging from 290 in block 1 to 828 in block 2."
       ],
       "img": "crops/p1-stream.webp",
       "iw": 900,
@@ -123,10 +123,10 @@
     {
       "id": "output",
       "box": [
-        36,
-        1178,
-        404,
-        218
+        30,
+        1168,
+        420,
+        228
       ],
       "title": "Final readout",
       "body": [
@@ -134,7 +134,7 @@
       ],
       "img": "crops/p1-output.webp",
       "iw": 960,
-      "ih": 518
+      "ih": 521
     },
     {
       "id": "delta",
@@ -147,18 +147,18 @@
       "title": "Probability split",
       "body": [
         "The output is a full distribution, with each channel drawn proportional to its share: ␣ball gets 64.2%, ␣fetal 2.2%, ␣small 1.3%, and ␣tight 0.94%. The remaining 50,245 tokens share 26.6%.",
-        "The model stops at probabilities. External decoding code chooses the next token by sampling or taking the top entry."
+        "The model only outputs probabilities. A separate decoding step picks the next token, usually by sampling or taking the top entry."
       ],
       "img": "crops/p1-delta.webp",
       "iw": 960,
-      "ih": 359
+      "ih": 283
     },
     {
       "id": "ball",
       "box": [
-        274,
+        208,
         1502,
-        444,
+        448,
         198
       ],
       "title": "␣ball (64.2%)",
@@ -167,7 +167,7 @@
       ],
       "img": "crops/p1-ball.webp",
       "iw": 960,
-      "ih": 428
+      "ih": 424
     },
     {
       "id": "legend",
@@ -179,7 +179,7 @@
       ],
       "title": "Poster key",
       "body": [
-        "Pine threads read content words; grey threads read The. The color strip encodes the 768 residual values (blue negative, ochre positive), and amber beads mark active MLP neurons."
+        "Green threads show heads attending to content tokens, while grey threads point to the first token, [[The]]. The color strip displays the 768 residual-stream values (blue for negative, yellow for positive), and the yellow dots show active MLP neurons."
       ],
       "img": "crops/p1-legend.webp",
       "iw": 960,
@@ -201,7 +201,7 @@
       ],
       "img": "crops/p2-prompts.webp",
       "iw": 960,
-      "ih": 315
+      "ih": 159
     },
     {
       "id": "patch",
@@ -218,7 +218,7 @@
       ],
       "img": "crops/p2-patch.webp",
       "iw": 960,
-      "ih": 945
+      "ih": 533
     },
     {
       "id": "copyhead",
@@ -285,7 +285,7 @@
       ],
       "img": "crops/p2-features.webp",
       "iw": 960,
-      "ih": 590
+      "ih": 296
     }
   ]
 }
