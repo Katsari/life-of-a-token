@@ -292,8 +292,8 @@ function lens() {
     text(show(w), x, y + 2, { font: F.hand, size, weight: 700, color: isBall ? C.madder : C.ink });
     txt.font = `700 ${size}px ${F.hand}`; const ww = txt.measureText(show(w)).width;
     text(pct(p), x + ww + 8, y + 1, { font: F.mono, size: 11, color: C.graphite });
-    const tail = isBall ? '' : ` · ball is #${fmt(L.rank_ball)}`;
-    text((k === 0 ? 'before block 1' : `after block ${k}`) + tail, x + 1, y + 15, { font: F.mono, size: 9.5, color: C.sepia });
+    const tail = isBall ? '' : `, ball is #${fmt(L.rank_ball)}`;
+    text((k === 0 ? 'before block 1' : `after block ${k}`) + tail, x + 1, y + 15, { font: F.mono, size: 10.5, color: C.sepia });
   }
 }
 
@@ -317,10 +317,6 @@ function output() {
   const yy = wrap('The same 50,257-row table from step 2, turned around, gives every token a score. Softmax turns the scores into probabilities that add up to 100%.', 44, 1212, 345, { size: 18.5, lh: 19, color: C.graphite });
   stepTitle(5, 'A probability for every next token', 44, yy + 14);
   wrap('The stream splits into channels sized by probability: green for ␣ball (64.2%), narrow blue ones for runners-up, and a fan for the rest. A decoding step then picks one token, usually by sampling.', 44, yy + 38, 265, { size: 18.5, lh: 19, color: C.graphite });
-  // the tied-weights loop: a thin line from the token table down the right edge
-  const pts = [[1134, 304], [1170, 330], [1176, 600], [1174, 900], [1176, 1150], [1120, Y_END - 4], [laneX(ME) + halfW(ME, Y_END) + 12, Y_END + 9]];
-  pencil(ink, pts, { w: 0.8, color: C.madder, alpha: 0.6, passes: 1 });
-  text('the same token table, reused at the end', 1184, 560, { font: F.hand, size: 16, color: C.madder, rot: Math.PI / 2 });
   // LayerNorm gate across my stream
   const hw = halfW(ME, Y_END) + 10;
   hatch(ink, polyPath([[cx - hw, Y_END + 4], [cx + hw, Y_END + 4], [cx + hw, Y_END + 14], [cx - hw, Y_END + 14]]), { color: C.sage, alpha: 0.7, gap: 1.4, box: [cx - hw, Y_END, cx + hw, Y_END + 16], layers: 2 });
@@ -389,12 +385,12 @@ function marks() {
 function legend() {
   const x = 748, y = 1606;
   text('HOW TO READ IT', x, y, { font: F.mono, size: 11, color: C.sepia, weight: 500 });
-  pencil(ink, [[x, y + 18], [x + 36, y + 22]], { w: 2.2, color: C.madder, passes: 1 }); text('a head reading a token', x + 46, y + 25, { size: 18 });
-  pencil(ink, [[x, y + 42], [x + 36, y + 46]], { w: 0.9, color: C.graphite, alpha: 0.5, passes: 1 }); text('a head reading “The”', x + 46, y + 49, { size: 18 });
+  pencil(ink, [[x, y + 18], [x + 36, y + 22]], { w: 2.2, color: C.madder, passes: 1 }); text('a head reading a token', x + 46, y + 25, { font: F.title, size: 14 });
+  pencil(ink, [[x, y + 42], [x + 36, y + 46]], { w: 0.9, color: C.graphite, alpha: 0.5, passes: 1 }); text('a head reading “The”', x + 46, y + 49, { font: F.title, size: 14 });
   const bz = Array.from({ length: 60 }, (_, i) => (i / 59) * 2 - 1); barcode(ink, bz, x + 232, y + 13, 70, 10); text('−  0  +', x + 312, y + 23, { font: F.mono, size: 11, color: C.graphite });
-  text('one stream’s 768 numbers', x + 232, y + 49, { size: 18 });
+  text('one stream’s 768 numbers', x + 232, y + 49, { font: F.title, size: 14 });
   for (let i = 0; i < 8; i++) { ink.globalAlpha = i < 3 ? 0.95 : 0.35; ink.fillStyle = i < 3 ? '#c47a2c' : '#c5cac4'; ink.beginPath(); ink.arc(x + 4 + i * 5, y + 67, i < 3 ? 1.6 : 0.8, 0, 6.3); ink.fill(); } ink.globalAlpha = 1;
-  text('MLP neurons that fire', x + 46, y + 72, { size: 18 });
+  text('MLP neurons that fire', x + 46, y + 72, { font: F.title, size: 14 });
 }
 function footer() {
 }
