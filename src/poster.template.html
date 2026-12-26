@@ -392,8 +392,6 @@ function legend() {
   for (let i = 0; i < 8; i++) { ink.globalAlpha = i < 3 ? 0.95 : 0.35; ink.fillStyle = i < 3 ? '#c47a2c' : '#c5cac4'; ink.beginPath(); ink.arc(x + 4 + i * 5, y + 67, i < 3 ? 1.6 : 0.8, 0, 6.3); ink.fill(); } ink.globalAlpha = 1;
   text('MLP neurons that fire', x + 46, y + 72, { font: F.title, size: 14 });
 }
-function footer() {
-}
 
 // ================= TOOTH + COMPOSE =================
 function tooth(ctx, strength) {
@@ -404,7 +402,7 @@ function tooth(ctx, strength) {
 
 document.fonts.ready.then(async () => {
   await Promise.all([`800 40px ${F.title}`, `italic 400 20px ${F.title}`, `600 20px ${F.title}`, `400 20px ${F.hand}`, `700 20px ${F.hand}`, `400 12px ${F.mono}`, `500 12px ${F.mono}`].map(f => document.fonts.load(f)));
-  paper(); header(); tokens(); embedding(); otherStreams(); myStream(); blocks(); lens(); notes(); output(); delta(); ballLabel(); legend(); footer(); marks();
+  paper(); header(); tokens(); embedding(); otherStreams(); myStream(); blocks(); lens(); notes(); output(); delta(); ballLabel(); legend(); marks();
   const main = ink, hog = layer(); await drawHedgehog(hog, 282, 1582, 62);
   tooth(ink, 0.015);
   if (window.ANIM) { window.ANIM({ out, ink: main.canvas, txt: txt.canvas, hog: hog.canvas, W, H, S, geo: { Y0, Y_END, LH, meX: laneX(ME) } }); return; }

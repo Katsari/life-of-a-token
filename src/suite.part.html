@@ -71,7 +71,7 @@
     </div>
 
     <div class="sline">
-      <h3>Where “curled” lives, block by block</h3>
+      <h3>Where “curled” appears, block by block</h3>
       <p class="sub">Average share of ␣ball recovered. Shaded bands span the middle 80% of pairs.</p>
       <div class="slegend" aria-hidden="true">
         <span style="--c:#2b4c7e">verb stream</span>
@@ -111,6 +111,7 @@
 (() => {
   // P: [subject, verb, P(ball) clean, P(ball) corrupt, 13 depths x 4 streams in permille, 13 depths for up+into+a in permille]
   const P = __SUITE__;
+  const { esc } = window.__LOAT__;
   const COLS = [['curled', 'verb'], ['up', ''], ['into', ''], ['a', '']];
   const SHOW = ['verb stream', '␣up stream', '␣into stream', '␣a stream'];
   const ROWS = ['embeddings'].concat(Array.from({ length: 12 }, (_, i) => 'after block ' + (i + 1)));
@@ -133,8 +134,8 @@
   const grid = $('s-grid'), panel = $('s-panel'), tip = $('s-tip'), pairBox = $('s-pair');
   const st = { subj: '', verb: '', pair: null, cell: [3, 0], sortHigh: false };
   const subjects = [...new Set(P.map(p => p[0]))].sort(), verbs = [...new Set(P.map(p => p[1]))].sort();
-  $('s-subj').innerHTML = `<option value="">all ${subjects.length} subjects</option>` + subjects.map(s => `<option>${s}</option>`).join('');
-  $('s-verb').innerHTML = `<option value="">all ${verbs.length} verbs</option>` + verbs.map(v => `<option>${v}</option>`).join('');
+  $('s-subj').innerHTML = `<option value="">all ${subjects.length} subjects</option>` + subjects.map(s => `<option>${esc(s)}</option>`).join('');
+  $('s-verb').innerHTML = `<option value="">all ${verbs.length} verbs</option>` + verbs.map(v => `<option>${esc(v)}</option>`).join('');
   $('s-subj').onchange = e => { st.subj = e.target.value; st.pair = null; draw(); };
   $('s-verb').onchange = e => { st.verb = e.target.value; st.pair = null; draw(); };
   const subset = () => st.pair !== null ? [P[st.pair]] : P.filter(p => (!st.subj || p[0] === st.subj) && (!st.verb || p[1] === st.verb));
@@ -148,7 +149,7 @@
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   };
   const hideTip = () => { tip.hidden = true; };
-  const sentence = (p, verb) => `${p[0]} <b>${verb}</b> up into a`;
+  const sentence = (p, verb) => `${esc(p[0])} <b>${esc(verb)}</b> up into a`;
 
   function drawGrid(ps) {
     let h = '<div></div>' + COLS.map(([t, s]) => `<div class="ch" role="columnheader"><b>␣${t}</b>${s}</div>`).join('');
@@ -211,7 +212,7 @@
     if (st.pair !== null) {
       const p = P[st.pair], v = val(p, d, c), all = P.map(o => val(o, d, c)).sort((a, b) => b - a), rank = all.indexOf(v) + 1, A = stats(P, d, c);
       panel.innerHTML = `<div class="num">${where}</div><h3>${pct(v)} recovered</h3>
-        <p>${sentence(p, 'curled')}, with “${p[1]}” in the comparison run.</p>
+        <p>${sentence(p, 'curled')}, with “${esc(p[1])}” in the comparison run.</p>
         <div class="stats"><span>all 292 pairs</span><span>average ${pct(A.m)}, middle 80% ${pct(A.p10)} to ${pct(A.p90)}</span><span>this pair</span><span>${rank === 1 ? 'highest' : 'rank ' + rank + ' of 292'}</span></div>
         <p>Click another cell in the grid to track this pair there.</p>`;
       return;
@@ -233,8 +234,8 @@
       <div class="stats">
         <span>pairs</span><span>${S.n}</span>
         ${S.n > 1 ? `<span>middle 80%</span><span>${pct(S.p10)} to ${pct(S.p90)} (sd ${S.sd.toFixed(2)})</span>
-        <span>lowest</span><span>${P[idx[lo]][0]} / ${P[idx[lo]][1]}: ${pct(S.v[lo])}</span>
-        <span>highest</span><span>${P[idx[hi]][0]} / ${P[idx[hi]][1]}: ${pct(S.v[hi])}</span>` : ''}
+        <span>lowest</span><span>${esc(P[idx[lo]][0])} / ${esc(P[idx[lo]][1])}: ${pct(S.v[lo])}</span>
+        <span>highest</span><span>${esc(P[idx[hi]][0])} / ${esc(P[idx[hi]][1])}: ${pct(S.v[hi])}</span>` : ''}
         ${hogM !== null && hogs.length < S.n ? `<span>hedgehog pairs</span><span>${pct(hogM)} average (${hogs.length})</span>` : ''}
       </div>
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="One dot per pair, placed by recovery share">${ticks}${mean}${dots}</svg>
@@ -242,14 +243,14 @@
       <div class="slisthead"><span>all pairs (click one to isolate)</span><button class="sbtn" type="button" id="s-sort">${st.sortHigh ? 'highest first' : 'lowest first'}</button></div>
       <div class="slist">${rows.map(([i, v]) => {
         const p = P[i];
-        return `<button type="button" data-i="${i}" class="${isHog(p) ? 'hog' : ''}"><span class="who">${p[0]} <em>/ ${p[1]}</em></span><span class="bar"><i style="width:${Math.min(100, Math.max(0, v * 100))}%"></i></span><span class="v">${pct(v)}</span></button>`;
+        return `<button type="button" data-i="${i}" class="${isHog(p) ? 'hog' : ''}"><span class="who">${esc(p[0])} <em>/ ${esc(p[1])}</em></span><span class="bar"><i style="width:${Math.min(100, Math.max(0, v * 100))}%"></i></span><span class="v">${pct(v)}</span></button>`;
       }).join('')}</div>`;
     panel.querySelector('#s-sort').onclick = () => { st.sortHigh = !st.sortHigh; drawPanel(subset()); };
     panel.querySelectorAll('[data-i]').forEach(el => {
       const i = +el.dataset.i, p = P[i];
       el.onclick = () => { st.pair = i; hideTip(); draw(); };
       if (el.tagName === 'circle') {
-        el.onmousemove = e => tipAt(e, `${sentence(p, 'curled')}<br>comparison: “${p[1]}”<br>${pct(val(p, d, c))} recovered`);
+        el.onmousemove = e => tipAt(e, `${sentence(p, 'curled')}<br>comparison: “${esc(p[1])}”<br>${pct(val(p, d, c))} recovered`);
         el.onmouseleave = hideTip;
       }
     });
@@ -262,7 +263,7 @@
     if (st.pair !== null) {
       const p = P[st.pair];
       pairBox.hidden = false;
-      pairBox.innerHTML = `<span><b>${p[0]} curled</b> vs <b>${p[1]}</b> up into a. ␣ball: ${(p[2] * 100).toFixed(1)}% vs ${(p[3] * 100).toFixed(1)}%.</span><button class="sbtn" type="button">back to averages</button>`;
+      pairBox.innerHTML = `<span><b>${esc(p[0])} curled</b> vs <b>${esc(p[1])}</b> up into a. ␣ball: ${(p[2] * 100).toFixed(1)}% vs ${(p[3] * 100).toFixed(1)}%.</span><button class="sbtn" type="button">back to averages</button>`;
       pairBox.querySelector('button').onclick = () => { st.pair = null; draw(); };
     } else pairBox.hidden = true;
     drawGrid(ps); drawLine(ps); drawPanel(ps);

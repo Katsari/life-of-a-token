@@ -18,7 +18,7 @@ def versioned(rel_path: str) -> str:
 
 data_raw = (DATA / "data.min.json").read_text()
 interp_raw = (DATA / "interp.json").read_text()
-sae_path = DATA / ("sae-full.json" if (DATA / "sae-full.json").exists() else "sae.json")
+sae_path = DATA / "sae-full.json"
 sae_raw = sae_path.read_text()
 
 suite_data = json.loads((DATA / "suite.json").read_text())["pairs"]
@@ -44,7 +44,13 @@ poster_script = poster_script.replace("document.title = 'DONE';", "")
 
 anim_js = (SRC / "anim.js").read_text()
 poster_scripts = f"<script>\n{anim_js}</script>\n<script>\n{poster_script}</script>"
-shared_data_script = f"<script>window.__TOKEN_DATA__={data_raw};</script>"
+shared_data_script = (
+    f"<script>window.__TOKEN_DATA__={data_raw};"
+    "window.__LOAT__={"
+    "esc:s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c])),"
+    "depthOf:k=>{const l=+k.split('.')[1];return k.includes('post')?l+1:l;}"
+    "};</script>"
+)
 
 stage_css = """#stage { position: relative; width: 100%; aspect-ratio: 2 / 3; background: #f2f1ec; }
 #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

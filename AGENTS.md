@@ -35,4 +35,4 @@ Static interactive site tracing one token (`a` in `"The hedgehog curled up into 
 
 - Follow `DESIGN.md` (Botanical Ink and Ochre palette, flat paper surfaces, tabular numerals).
 - Keep all prose plain and direct: short sentences, no em dashes, no filler, and honest methodological caveats (probability recovery vs. logit difference, zero-ablation vs. resample ablation, noisy Neuronpedia labels).
-- Keep `dist/` deploy-ready for Cloudflare Pages (includes `_headers` and `robots.txt`).
+- Keep `dist/` deploy-ready for Cloudflare Workers (includes `_headers` and `robots.txt`).

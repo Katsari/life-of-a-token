@@ -75,11 +75,11 @@ components:
     padding: "20px 22px 22px"
 ---
 
-# Design System: The life of a token
+# Design system: The life of a token
 
 ## Overview
 
-**Creative North Star: "The Botanical Scientific Plate"**
+**Design direction: botanical scientific plate**
 
 The page is built for `Read` mode: a single light paper world where hand-drawn pencil plates and live charts share one calm editorial voice. Cool cotton paper replaces warm cream, and deep botanical pine replaces terracotta so the work reads as an archival scientific monograph rather than a generic AI artifact.
 
@@ -133,7 +133,7 @@ Cool mineral cotton surfaces paired with deep pine ink, Prussian blue, and warm 
 - **Mobile (`<= 980px`):** Single column; poster panels become a slide-up bottom sheet (`62vh` max height) with a Close button.
 - **Vertical rhythm:** `84px` between major sections (`60px` on mobile), `24px` between headings and content, `16px` inside control groups.
 
-## Elevation & Depth
+## Elevation and depth
 
 Surfaces are flat by default. Hierarchy comes from 1px `hairline-rule` borders and subtle tonal steps (`cotton-paper` to `cotton-panel` to `cotton-recessed`) rather than drop shadows. The sole shadow is the mobile bottom-sheet lift (`0 -12px 30px -12px rgba(27, 36, 32, 0.24)`).
 
@@ -154,18 +154,18 @@ Surfaces are flat by default. Hierarchy comes from 1px `hairline-rule` borders a
 - **Ghost:** Cotton Paper fill, Pine Charcoal text, 1px Hairline Rule border; border shifts to Botanical Pine on hover.
 - **Focus:** `2px solid` Burnt Ochre ring with `2px` offset.
 
-### Preset Chips
+### Preset chips
 - **Style:** Pill (`999px`), Cotton Panel background, 1px Hairline Rule border, `0.76rem` monospace.
 - **Selected:** Botanical Pine text and border with `rgba(30, 86, 73, 0.09)` tint.
 
-### Sticky Explanation Panels
+### Sticky explanation panels
 - **Container:** `6px` radius, Cotton Panel fill, 1px Hairline Rule border, `20px 22px 22px` padding.
 - **Behavior:** Displays a crisp WebP close-up, 2 to 3 plain sentences, and a wrap-row of region buttons; connects to the outlined poster region via a hand-drawn SVG Bezier arrow whose arrowhead follows the curve tangent.
 
-### Top Navigation
+### Top navigation
 - **Style:** Sticky translucent Cotton Paper bar (`rgba(242, 241, 236, 0.94)` with `8px` blur) and 1px bottom rule. Holds the four section jump links (`1. Forward pass` to `4. Block inspector`) with a `1.5px` Botanical Pine underline on the active section.
 
-## Do's and Don'ts
+## Do's and don'ts
 
 ### Do:
 - **Do** keep canvas rendering at integer scale `2x` minimum (`2400x3600`) so small monospace labels stay crisp.

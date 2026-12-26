@@ -11,10 +11,10 @@ An interactive visualization tracing one token through GPT-2 small (124M paramet
 
 ## Project structure
 
-- `dist/`: Deploy-ready static site for Cloudflare Pages (`index.html`, WebP posters and crops, `og.jpg`, `_headers`, `robots.txt`).
+- `dist/`: Deploy-ready static site for Cloudflare Workers (`index.html`, WebP posters and crops, `og.jpg`, `_headers`, `robots.txt`).
 - `src/`: Page templates, Canvas 2D poster engines, interactive components, region metadata, and `build.py`.
 - `data/`: Precomputed GPT-2 activations (`data.min.json`), interpretability grids (`interp.json`), 292-pair patching results (`suite.json`, `joint.json`), and all 12 SAE hooks (`sae-full.json`).
-- `experiments/`: Python scripts (`PyTorch` + `transformers` + Joseph Bloom's GPT-2 SAEs) that generate the files in `data/`.
+- `experiments/`: Python scripts (`PyTorch` + `transformers` + Joseph Bloom's GPT-2 SAEs, sharing model setup in `gpt2_common.py`) that generate the experiment outputs in `data/`, plus transcoder attribution checks in `experiments/attrib/`.
 - `DESIGN.md`: Visual design system tokens and rules.
 - `AGENTS.md`: Guide for AI coding agents working in this repo.
 
@@ -43,3 +43,7 @@ python3 src/build.py
 - Attention sinks: Xiao et al. (2023)
 - Sparse autoencoders: Joseph Bloom (`jbloom/GPT2-Small-SAEs-Reformatted`)
 - Feature labels: [Neuronpedia](https://www.neuronpedia.org/gpt2-small)
+
+## License
+
+Licensed under the [MIT License](LICENSE).

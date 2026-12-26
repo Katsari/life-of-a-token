@@ -1,12 +1,10 @@
-import json, sys, torch
-from transformers import GPT2LMHeadModel, GPT2TokenizerFast
-torch.set_grad_enabled(False)
-tok = GPT2TokenizerFast.from_pretrained("openai-community/gpt2")
-m = GPT2LMHeadModel.from_pretrained("openai-community/gpt2", attn_implementation="eager").eval()
-BALL = tok.encode(" ball")[0]
-def ids(s): return tok(s, return_tensors="pt").input_ids
-def pball(logits): return logits[0, -1].softmax(-1)[BALL].item()
-CLEAN = "The hedgehog curled up into a"
+import sys, torch
+from gpt2_common import CLEAN_PROMPT, encode, load_gpt2, p_ball, write_json
+
+tok, m, BALL = load_gpt2()
+def ids(s): return encode(tok, s)
+def pball(logits): return p_ball(logits, BALL)
+CLEAN = CLEAN_PROMPT
 if sys.argv[1:] == ["probe"]:
     for w in [" sat", " stood", " climbed", " jumped", " moved", " walked", " looked", " went"]:
         s = CLEAN.replace(" curled", w); i = ids(s)
@@ -68,7 +66,7 @@ for l in range(12):
     abl.append(row)
 out = dict(clean=CLEAN, corrupt=CORR, tokens=[tok.decode([i]) for i in ci[0]], corrupt_tokens=[tok.decode([i]) for i in xi[0]],
            p_clean=p_clean, p_corrupt=p_corr, resid_grid=grid, head_patch=heads, attn_patch=attn_out, mlp_patch=mlp_out, head_ablate=abl)
-json.dump(out, open("interp.json", "w"))
+write_json("interp.json", out)
 print("p_clean", round(p_clean, 4), "p_corrupt", round(p_corr, 4))
 print("resid grid (rows = before block d+1, last row = final):")
 for d, r in enumerate(grid): print(d, r)

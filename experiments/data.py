@@ -1,9 +1,9 @@
-import json, torch
-from transformers import GPT2LMHeadModel, GPT2TokenizerFast
-tok = GPT2TokenizerFast.from_pretrained("openai-community/gpt2")
-m = GPT2LMHeadModel.from_pretrained("openai-community/gpt2", attn_implementation="eager").eval()
-S = "The hedgehog curled up into a"
-ids = tok(S, return_tensors="pt").input_ids
+import torch
+from gpt2_common import CLEAN_PROMPT, encode, load_gpt2, write_json
+
+tok, m, ball = load_gpt2()
+S = CLEAN_PROMPT
+ids = encode(tok, S)
 T = ids.shape[1]; last = T-1
 acts = {}
 hooks = []
@@ -15,15 +15,12 @@ with torch.no_grad():
     out = m(ids, output_hidden_states=True, output_attentions=True)
 H = out.hidden_states  # 13 x [1,T,768]; H[12] is after ln_f in HF
 W = m.lm_head.weight; lnf = m.transformer.ln_f
-ball = tok.encode(" ball")[0]
 def lens(v):
     p = (lnf(v) @ W.T).softmax(-1)
     top = p.topk(5)
     return [(tok.decode([i]), round(x.item(),4)) for x,i in zip(top.values, top.indices)], p[ball].item(), int((p > p[ball]).sum())+1
 D = {"sentence": S, "tokens": [tok.decode([i]) for i in ids[0]], "ids": ids[0].tolist()}
-# residual before ln_f at each layer: HF hidden_states[-1] has ln_f applied, recompute raw
-raw = [H[i][0,last] for i in range(12)]
-# raw output of block 12 = input of ln_f; get via hook-free recompute
+# Residual before ln_f at each layer: HF hidden_states[-1] already applies ln_f, so use the ln_f input hook.
 with torch.no_grad():
     raws=[H[i][0,last].clone() for i in range(12)] + [lnf_in[0][0,last].clone()]
     layers=[]
@@ -44,7 +41,7 @@ with torch.no_grad():
     D["emb_pos"] = [round(z,3) for z in m.transformer.wpe.weight[last].tolist()]
     print("check ln_f match", torch.allclose(lnf(raws[-1]), H[12][0,last], atol=1e-3))
     D["norm_pos0_last_layer"] = round(raws[-1].norm().item(),2)
-json.dump(D, open("gpt2_data.json","w"))
+write_json("gpt2_data.json", D)
 print(D["tokens"], D["ids"])
 for L in D["layers"]: print(L["layer"], L["norm"], L["top"][:3], round(L["p_ball"],4), L["rank_ball"])
 print("final", D["final_top"])

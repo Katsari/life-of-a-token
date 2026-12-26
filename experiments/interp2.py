@@ -1,13 +1,12 @@
-import json, torch
-from transformers import GPT2LMHeadModel, GPT2TokenizerFast
-torch.set_grad_enabled(False)
-tok = GPT2TokenizerFast.from_pretrained("openai-community/gpt2")
-m = GPT2LMHeadModel.from_pretrained("openai-community/gpt2", attn_implementation="eager").eval()
+import torch
+from gpt2_common import encode, load_gpt2
+
+tok, m, _ = load_gpt2()
 def top(s, l=None, hh=None, k=5):
     h = None
     if l is not None:
         h = m.transformer.h[l].attn.c_proj.register_forward_pre_hook(lambda mod, a: (a[0].clone().index_fill_(-1, torch.arange(hh*64, (hh+1)*64), 0.0),))
-    o = m(tok(s, return_tensors="pt").input_ids, output_attentions=True)
+    o = m(encode(tok, s), output_attentions=True)
     if h: h.remove()
     p = o.logits[0, -1].softmax(-1); t = p.topk(k)
     return [(tok.decode([i]), round(v.item(), 3)) for v, i in zip(t.values, t.indices)], o

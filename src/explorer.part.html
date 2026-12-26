@@ -70,13 +70,12 @@ table.attn td.off { width: 3.8rem; background: none; border-left: 1px solid var(
 <script>
 (() => {
   const D = window.__TOKEN_DATA__, I = __INTERP__, SAE = __SAE__;
+  const { esc, depthOf } = window.__LOAT__;
   const pctf = p => (p * 100 >= 10 ? (p * 100).toFixed(1) : (p * 100).toFixed(p * 100 >= 1 ? 1 : 2)) + '%';
-  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tokHTML = t => t.startsWith(' ') ? '<i class="sp"></i>' + esc(t.slice(1)) : esc(t);
   const saeAt = {};
   for (const k of Object.keys(SAE)) {
-    const l = +k.split('.')[1];
-    saeAt[k.includes('post') ? l + 1 : l] = SAE[k];
+    saeAt[depthOf(k)] = SAE[k];
   }
   const nav = document.querySelector('.blocks');
   const presets = document.querySelectorAll('.xpresets button');

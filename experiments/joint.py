@@ -3,24 +3,22 @@
 # Tests whether the low single-stream recovery in blocks 4 to 7 is because the information is
 # split across streams. Patching every stream from the verb on must give 100% at every depth,
 # since the earlier streams are identical in both runs; that row checks the method.
-import json, os, time, torch
-from transformers import GPT2LMHeadModel, GPT2TokenizerFast
+import os, time, torch
+from gpt2_common import encode, load_gpt2, read_json, write_json
+
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-torch.set_grad_enabled(False)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
-tok = GPT2TokenizerFast.from_pretrained("openai-community/gpt2")
-m = GPT2LMHeadModel.from_pretrained("openai-community/gpt2", attn_implementation="eager").eval().to(dev)
-BALL = tok.encode(" ball")[0]
+tok, m, BALL = load_gpt2(device=dev)
 # offsets from the end of the sentence: verb -4, up -3, into -2, a -1
 COMBOS = {"into": [-2], "a": [-1], "into+a": [-2, -1], "up+into+a": [-3, -2, -1], "verb+up+into+a": [-4, -3, -2, -1]}
-pairs = json.load(open("suite.json"))["pairs"]
+pairs = read_json("suite.json")["pairs"]
 names = list(COMBOS)
 jobs = [(d, k) for d in range(13) for k in names]  # one batch row per (depth, combo)
 mods = list(m.transformer.h) + [m.transformer.ln_f]
 out, t0 = [], time.time()
 for n, p in enumerate(pairs):
-    a = tok(p["subject"] + " curled up into a", return_tensors="pt").input_ids.to(dev)
-    b = tok(p["subject"] + " " + p["corrupt"] + " up into a", return_tensors="pt").input_ids.to(dev)
+    a = encode(tok, p["subject"] + " curled up into a", device=dev)
+    b = encode(tok, p["subject"] + " " + p["corrupt"] + " up into a", device=dev)
     assert a.shape == b.shape
     T = a.shape[1]
     cache = {}
@@ -43,7 +41,7 @@ for n, p in enumerate(pairs):
     out.append(dict(subject=p["subject"], corrupt=p["corrupt"], p_clean=round(pc, 4), p_corrupt=round(px, 4), grid=grid))
     if abs(pc - p["p_clean"]) > 1e-3: print("WARN clean prob differs from suite.json", p["subject"], p["corrupt"], pc, p["p_clean"], flush=True)
     if n % 50 == 0: print(n, p["subject"], p["corrupt"], f"{time.time() - t0:.0f}s", flush=True)
-json.dump(dict(combos=COMBOS, pairs=out), open("joint.json", "w"))
+write_json("joint.json", dict(combos=COMBOS, pairs=out))
 import numpy as np
 print("mean recovery by depth (0 = embeddings, d = after block d); middle 80% in brackets")
 for k in names:

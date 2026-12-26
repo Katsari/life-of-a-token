@@ -1,11 +1,10 @@
-import json, sys, time, torch, urllib.request
+import json, os, sys, time, torch, urllib.request
 from huggingface_hub import hf_hub_download
 from safetensors.torch import load_file
-from transformers import GPT2LMHeadModel, GPT2TokenizerFast
-torch.set_grad_enabled(False)
-tok = GPT2TokenizerFast.from_pretrained("openai-community/gpt2")
-m = GPT2LMHeadModel.from_pretrained("openai-community/gpt2", attn_implementation="eager").eval()
-S = "The hedgehog curled up into a"; ids = tok(S, return_tensors="pt").input_ids
+from gpt2_common import CLEAN_PROMPT, encode, load_gpt2, read_json, write_json
+
+tok, m, _ = load_gpt2()
+S = CLEAN_PROMPT; ids = encode(tok, S)
 fin = []; m.transformer.ln_f.register_forward_pre_hook(lambda mod, a: fin.append(a[0].clone()))
 o = m(ids, output_hidden_states=True)
 resid = {f"blocks.{l}.hook_resid_pre": o.hidden_states[l][0] for l in range(12)}
@@ -23,7 +22,7 @@ out = {}
 for hook in sys.argv[1:]:
     t0 = time.time()
     w = load_file(hf_hub_download(REPO, f"{hook}/sae_weights.safetensors"))
-    cfg = json.load(open(hf_hub_download(REPO, f"{hook}/cfg.json")))
+    cfg = read_json(hf_hub_download(REPO, f"{hook}/cfg.json"))
     W_enc, b_enc, W_dec, b_dec = w["W_enc"], w["b_enc"], w["W_dec"], w["b_dec"]
     x = resid[hook]
     res = {}
@@ -43,5 +42,5 @@ for hook in sys.argv[1:]:
         print("  pos", p, repr(tok.decode([ids[0, p]])), [(e["idx"], e["act"], e["label"]) for e in entry["positions"][p]])
     out[hook] = entry
     print("  took", round(time.time() - t0, 1), "s")
-prev = json.load(open("sae.json")) if __import__("os").path.exists("sae.json") else {}
-prev.update(out); json.dump(prev, open("sae.json", "w"), indent=1)
+prev = read_json("sae.json") if os.path.exists("sae.json") else {}
+prev.update(out); write_json("sae.json", prev, indent=1)
